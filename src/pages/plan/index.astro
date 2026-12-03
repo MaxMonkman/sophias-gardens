@@ -1,0 +1,351 @@
+---
+import PlanLayout from '../../layouts/PlanLayout.astro';
+import GardenPlan from '../../components/plan/GardenPlan.astro';
+import SheetHead from '../../components/plan/SheetHead.astro';
+import Scrubber from '../../components/plan/Scrubber.astro';
+import Pic from '../../components/plan/Pic.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { homeSheets } from '../../components/plan/sheets';
+import {
+  business, pillars, reasons, processStages, consultancyStages, services, pricingNote,
+  projects, accolades, testimonials, locations, areasServed, about, contact, heroImages,
+} from '../../content/site';
+
+const sheet = Object.fromEntries(homeSheets.map((s) => [s.id, s]));
+const tl = (id: string) => `view-timeline-name: --sh-${id}`;
+const featured = projects.find((p) => p.before && p.plan && p.after)!;
+const built = heroImages.find((h) => h.src === 'hero/wylam-evening.jpg')!;
+const [service, consult, aftercare] = services;
+const consultQuote = testimonials.find((t) => t.service === 'consultancy');
+const quotes = testimonials.filter((t) => t !== consultQuote);
+const washes = ['chart', 'sky', 'plum'];
+const [rService, rKnow, rStyle, rPros] = reasons;
+const lyg = accolades[1];
+const pro = accolades[0];
+const revs = 'ABCDEF';
+// site.ts declares `value` twice in business.rating, so the overall 4.9 is overwritten by the
+// 4.7 "value for money" sub-score. Keep the overall figure (PRODUCT.md: 4.9/5 from 16 reviews) here.
+const overall = 4.9;
+---
+<PlanLayout sheets={homeSheets} current="home">
+
+  <!-- A-00 · cover -->
+  <section id="cover" class="sheet hero" style={tl('cover')} aria-labelledby="hero-h">
+    <div class="hero-plan">
+      <div class="hero-plan-frame">
+        <GardenPlan uid="hp" class="gplan--hero" />
+      </div>
+      <p class="caption"><span>Illustrative layout and planting plan, not a client’s garden</span><span class="mono">1:100</span></p>
+    </div>
+    <div class="hero-copy">
+      <div class="hero-measure">
+        <span class="dim" aria-hidden="true"><span class="dim-text mono">{business.experienceYears}+ yrs</span></span>
+        <h1 id="hero-h" class="display">{business.promise}</h1>
+      </div>
+      <p class="hero-sum">{business.summary}</p>
+      <div class="hero-cta">
+        <a class="btn" href="#contact"><span>Book a design consultation</span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5" /></svg></a>
+        <a class="link-phone" href={business.phoneHref}>or call {business.phone}</a>
+      </div>
+      <p class="hero-rating"><span class="num">{overall}</span> out of 5 on {business.rating.source}, from {business.rating.count} reviews</p>
+    </div>
+  </section>
+
+  <!-- A-01 · the three promises, set as a planting legend -->
+  <section id="principles" class="sheet" style={tl('principles')} aria-labelledby="pr-h">
+    <SheetHead id="pr-h" no={sheet.principles.no} scale={sheet.principles.scale}>{business.strapline}</SheetHead>
+    <ol class="legend" role="list">
+      {pillars.map((p, i) => (
+        <li class="legend-row">
+          <svg class="legend-sym" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class:list={['pl-wash', `wash--${washes[i]}`]} cx="64" cy="63" r="50" />
+            <circle class="legend-ln" cx="60" cy="60" r="48" />
+            <path class="legend-x" d="M54 60h12M60 54v12" />
+          </svg>
+          <h3 class="legend-word">{p.title}</h3>
+          <p class="legend-body">{p.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- A-02 · the signature: plan to garden -->
+  <section id="drawn" class="p2g" style={tl('drawn')} aria-labelledby="p2g-h">
+    <div class="p2g-stage">
+      <div class="p2g-aside">
+        <SheetHead id="p2g-h" no={sheet.drawn.no} scale={sheet.drawn.scale}>Drawn before it is dug</SheetHead>
+        <ol class="p2g-steps" role="list">
+          {[processStages[4], processStages[7], processStages[8]].map((s, i) => (
+            <li class="p2g-step" style={`--i:${i}`}>
+              <span class="p2g-n">{s.n}</span>
+              <span class="p2g-t">{s.title}</span>
+              <span class="p2g-s">{s.summary}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="p2g-frame">
+        <div class="p2g-photo">
+          <Pic src={built.src} alt={built.alt} widths={[800, 1200, 1600, 2000]} sizes="(min-width: 1100px) 72vw, 100vw" />
+        </div>
+        <div class="p2g-paper">
+          <GardenPlan uid="sp" class="gplan--scene" />
+        </div>
+        <p class="p2g-cap"><span>The drawing is illustrative. The photograph is the deck and pergola I designed in {built.place}.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- A-03 · details: why the gardens work -->
+  <section id="reasons" class="sheet cv-auto" style={tl('reasons')} aria-labelledby="rs-h">
+    <SheetHead id="rs-h" no={sheet.reasons.no} scale={sheet.reasons.scale}>Four details that make the difference</SheetHead>
+    <div class="details">
+      <article class="detail detail--wide">
+        <figure class="detail-fig detail-fig--drawing">
+          <Pic src={rKnow.image} alt={rKnow.alt} widths={[600, 900]} sizes="(min-width: 1100px) 760px, 92vw" />
+          <figcaption class="caption"><span>Path technical details: a real drawing from my set</span><span class="mono">1:250</span></figcaption>
+        </figure>
+        <div class="detail-text">
+          <svg class="callout" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" /><path d="M2 32h60" /><text x="32" y="25" text-anchor="middle">1</text><text x="32" y="50" text-anchor="middle" class="callout-ref">A-03</text></svg>
+          <h3>{rKnow.title}</h3>
+          <p>{rKnow.body}</p>
+        </div>
+      </article>
+
+      <article class="detail detail--style">
+        <div class="detail-text">
+          <svg class="callout" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" /><path d="M2 32h60" /><text x="32" y="25" text-anchor="middle">2</text><text x="32" y="50" text-anchor="middle" class="callout-ref">A-03</text></svg>
+          <h3>{rStyle.title}</h3>
+          <p>{rStyle.body}</p>
+          <table class="schedule">
+            <caption>Styles I design in</caption>
+            <tbody>
+              {Array.from({ length: Math.ceil(rStyle.styles!.length / 3) }, (_, r) => (
+                <tr>{rStyle.styles!.slice(r * 3, r * 3 + 3).map((st) => <td>{st}</td>)}</tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <figure class="detail-fig detail-fig--small">
+          <Pic src={rStyle.image} alt={rStyle.alt} widths={[300, 450]} sizes="(min-width: 960px) 450px, 92vw" />
+          <figcaption class="caption"><span>A spiral meadow family garden, from my plans</span></figcaption>
+        </figure>
+      </article>
+
+      <article class="detail detail--half">
+        <figure class="detail-fig detail-fig--small">
+          <Pic src={rService.image} alt={rService.alt} widths={[300, 450]} sizes="(min-width: 960px) 450px, 92vw" />
+        </figure>
+        <div class="detail-text">
+          <svg class="callout" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" /><path d="M2 32h60" /><text x="32" y="25" text-anchor="middle">3</text><text x="32" y="50" text-anchor="middle" class="callout-ref">A-03</text></svg>
+          <h3>{rService.title}</h3>
+          <p>{rService.body}</p>
+        </div>
+      </article>
+
+      <article class="detail detail--half">
+        <figure class="detail-fig detail-fig--small">
+          <Pic src={rPros.image} alt={rPros.alt} widths={[300, 450]} sizes="(min-width: 960px) 450px, 92vw" />
+        </figure>
+        <div class="detail-text">
+          <svg class="callout" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" /><path d="M2 32h60" /><text x="32" y="25" text-anchor="middle">4</text><text x="32" y="50" text-anchor="middle" class="callout-ref">A-03</text></svg>
+          <h3>{rPros.title}</h3>
+          <p>{rPros.body}</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- A-04 · process -->
+  <section id="process" class="sheet cv-auto" style={tl('process')} aria-labelledby="pc-h">
+    <SheetHead id="pc-h" no={sheet.process.no} scale={sheet.process.scale}>{service.title}: nine stages</SheetHead>
+    <div class="process-intro">
+      <p class="lede">{service.body}</p>
+      <div class="note">
+        <p class="note-k">Note</p>
+        <p>{pricingNote}</p>
+      </div>
+    </div>
+    <ol class="stages" role="list">
+      {processStages.map((s) => (
+        <li class:list={['stage', { 'stage--drawing': s.n >= 4 && s.n <= 6 }]}>
+          <p class="stage-n" aria-hidden="true">{s.n}</p>
+          <h3 class="stage-t"><span class="visually-hidden">Stage {s.n}: </span>{s.title}</h3>
+          <p class="stage-s">{s.summary}</p>
+          {s.n >= 4 && s.n <= 6 && (
+            <figure class="stage-fig">
+              <Pic src={s.image} alt={s.alt} widths={[300, 400]} sizes="(min-width: 960px) 360px, 92vw" />
+            </figure>
+          )}
+        </li>
+      ))}
+    </ol>
+    <p class="aftercare"><strong>{aftercare.title}.</strong> {aftercare.body}</p>
+  </section>
+
+  <!-- A-05 · consultancy -->
+  <section id="consultancy" class="sheet cv-auto" style={tl('consultancy')} aria-labelledby="cs-h">
+    <SheetHead id="cs-h" no={sheet.consultancy.no} scale={sheet.consultancy.scale}>{consult.title}: {consult.short.toLowerCase()}</SheetHead>
+    <div class="consult">
+      <p class="lede consult-lede">{consult.body}</p>
+      <ol class="consult-steps" role="list">
+        {consultancyStages.map((s, i) => (
+          <li class:list={['consult-step', `consult-step--${i + 1}`]}>
+            <figure class="consult-fig">
+              <Pic src={s.image} alt="" widths={[300, 450]} sizes="(min-width: 960px) 400px, 92vw" />
+            </figure>
+            <div class="consult-text">
+              <p class="consult-n" aria-hidden="true">{s.n}</p>
+              <h3><span class="visually-hidden">Stage {s.n}: </span>{s.title}</h3>
+              <p>{s.body}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+      {consultQuote && (
+        <blockquote class="consult-quote">
+          <p>“{consultQuote.quote}”</p>
+          <footer>{consultQuote.name}, {consultQuote.source}</footer>
+        </blockquote>
+      )}
+    </div>
+  </section>
+
+  <!-- A-06 · featured project: before, plan, after -->
+  <section id="featured" class="sheet cv-auto" style={tl('featured')} aria-labelledby="ft-h">
+    <SheetHead id="ft-h" no={sheet.featured.no} scale={sheet.featured.scale}>{featured.title}</SheetHead>
+    <div class="feature">
+      <Scrubber project={featured} />
+      <div class="feature-text">
+        <dl class="fields">
+          <div><dt>Location</dt><dd>{featured.place}, {featured.county}</dd></div>
+          <div><dt>Brief</dt><dd>{featured.tags.join(', ')}</dd></div>
+          <div><dt>Broadcast</dt><dd>{lyg.title}, {lyg.detail}</dd></div>
+        </dl>
+        <p class="feature-body">{featured.alt}. Drag the slider, or use the arrow keys, to go from the garden as I found it, to my plan, to the garden as built.</p>
+        <a class="btn btn--line" href="/plan/work/"><span>See all {projects.length} projects in the register</span><svg viewBox="0 0 20 12" aria-hidden="true"><path d="M0 6h18M13 1l5 5-5 5" /></svg></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- A-07 · recognition -->
+  <section id="proof" class="sheet cv-auto" style={tl('proof')} aria-labelledby="pf-h">
+    <SheetHead id="pf-h" no={sheet.proof.no} scale={sheet.proof.scale}>Recognition</SheetHead>
+    <div class="proof">
+      <div class="rating">
+        <p class="rating-big"><span class="num">{overall}</span><span class="rating-of">/ 5</span></p>
+        <p class="rating-src">on {business.rating.source}, from {business.rating.count} reviews</p>
+        <table class="rating-table">
+          <caption class="visually-hidden">Houzz rating breakdown</caption>
+          <tbody>
+            {[['Work quality', business.rating.workQuality], ['Communication', business.rating.communication], ['Value', business.rating.value]].map(([k, v]) => (
+              <tr><th scope="row">{k}</th><td><span class="rbar" style={`--r:${v}`}></span></td><td class="num">{(v as number).toFixed(1)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <table class="register">
+        <caption class="visually-hidden">Awards, features and qualifications</caption>
+        <thead><tr><th scope="col">Item</th><th scope="col">Detail</th></tr></thead>
+        <tbody>
+          {accolades.map((a) => (
+            <tr><th scope="row">{a.title}</th><td>{a.detail}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      <div class="proof-figs">
+        <figure class="proof-fig proof-fig--pro">
+          <Pic src={pro.image!} alt="Pro-Landscaper Business Awards 2025 shortlist badge" widths={[300]} sizes="240px" />
+        </figure>
+        <figure class="proof-fig proof-fig--lyg">
+          <Pic src={lyg.image!} alt="Filming Love Your Garden in Sophia's Wylam garden" widths={[300, 450]} sizes="(min-width: 960px) 360px, 92vw" />
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- A-08 · client comments -->
+  <section id="comments" class="sheet cv-auto" style={tl('comments')} aria-labelledby="cm-h">
+    <SheetHead id="cm-h" no={sheet.comments.no} scale={sheet.comments.scale}>In my clients’ words</SheetHead>
+    <ol class="quotes" role="list">
+      {quotes.map((t, i) => (
+        <li class="quote">
+          <blockquote>
+            <p>{t.quote}</p>
+          </blockquote>
+          <p class="quote-by">
+            <span class="quote-ref mono" aria-hidden="true">C{String(i + 1).padStart(2, '0')}</span>
+            <span>{t.name}{t.place && `, ${t.place}`}</span>
+            {t.source && <span class="quote-src">{t.source}</span>}
+          </p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- A-09 · areas -->
+  <section id="areas" class="sheet cv-auto" style={tl('areas')} aria-labelledby="ar-h">
+    <SheetHead id="ar-h" no={sheet.areas.no} scale={sheet.areas.scale}>Across the North East</SheetHead>
+    <div class="areas">
+      {locations.map((l) => (
+        <article class="area">
+          <figure class="area-fig">
+            <Pic src={l.image} alt="" widths={[300, 450]} sizes="(min-width: 960px) 400px, 92vw" />
+          </figure>
+          <h3>{l.name}</h3>
+          <p>{l.body}</p>
+        </article>
+      ))}
+    </div>
+    <div class="served">
+      <h3 class="served-h">Areas served</h3>
+      <ul class="served-list" role="list">
+        {areasServed.map((a) => <li>{a}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- A-10 · about -->
+  <section id="about" class="sheet cv-auto" style={tl('about')} aria-labelledby="ab-h">
+    <SheetHead id="ab-h" no={sheet.about.no} scale={sheet.about.scale}>{business.designer}</SheetHead>
+    <div class="about">
+      <figure class="about-fig">
+        <Pic src={processStages[2].image} alt={processStages[2].alt} widths={[300, 400]} sizes="(min-width: 960px) 360px, 80vw" />
+      </figure>
+      <div class="about-text">
+        <p class="about-lede">{about.lede}</p>
+        {about.body.map((p) => <p>{p}</p>)}
+        <p class="about-story">{about.story}</p>
+      </div>
+      <div class="about-revs">
+        <table class="revs">
+          <caption>My gardens, so far</caption>
+          <thead><tr><th scope="col">Rev</th><th scope="col">Garden</th></tr></thead>
+          <tbody>
+            {about.journey.map((j, i) => (
+              <tr class:list={{ 'revs-now': i === about.journey.length - 1 }}><td class="mono">{revs[i]}</td><td>{j}</td></tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="about-closer">{about.closer}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- A-11 · contact -->
+  <section id="contact" class="sheet contact" style={tl('contact')} aria-labelledby="ct-h">
+    <SheetHead id="ct-h" no={sheet.contact.no} scale={sheet.contact.scale}>{contact.heading}</SheetHead>
+    <div class="contact-grid">
+      <div class="contact-aside">
+        <p class="lede">{contact.intro}</p>
+        <dl class="fields fields--contact">
+          <div><dt>Telephone</dt><dd><a href={business.phoneHref}>{business.phone}</a></dd></div>
+          <div><dt>Email</dt><dd><a href={`mailto:${business.email}`}>{business.email}</a></dd></div>
+          <div><dt>Typical project</dt><dd>{business.typicalJob}</dd></div>
+        </dl>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+
+</PlanLayout>

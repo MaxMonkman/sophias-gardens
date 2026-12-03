@@ -1,0 +1,21 @@
+---
+/** One place for responsive pictures: AVIF + WebP, lazy unless it is the first-viewport image. */
+import { Picture } from 'astro:assets';
+import { image } from '../../content/site';
+interface Props { src: string; alt: string; widths: number[]; sizes: string; eager?: boolean; class?: string }
+const { src, alt, widths, sizes, eager = false, class: cls } = Astro.props;
+const meta = image(src);
+const w = widths.filter((x) => x <= meta.width);
+if (!w.length) w.push(meta.width);
+---
+<Picture
+  src={meta}
+  alt={alt}
+  formats={['avif', 'webp']}
+  widths={w}
+  sizes={sizes}
+  class={cls}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  fetchpriority={eager ? 'high' : 'auto'}
+/>

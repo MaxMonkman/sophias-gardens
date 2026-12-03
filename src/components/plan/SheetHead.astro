@@ -1,0 +1,12 @@
+---
+/** A sheet's title strip: the heading on the left, sheet number and scale on the same line at right. */
+interface Props { id: string; no: string; scale: string }
+const { id, no, scale } = Astro.props;
+---
+<div class="sh">
+  <h2 class="sh-h" id={id}><slot /></h2>
+  <p class="sh-ref" aria-label={`Sheet ${no}, scale ${scale}`}>
+    <span class="sh-cell"><span class="sh-k">No.</span><span class="mono">{no}</span></span>
+    <span class="sh-cell"><span class="sh-k">Scale</span><span class="mono">{scale}</span></span>
+  </p>
+</div>

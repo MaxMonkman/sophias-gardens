@@ -1,0 +1,36 @@
+---
+import { business } from '../../content/site';
+const year = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="foot-grid">
+    <div class="foot-cell foot-cell--name">
+      <p class="foot-name">{business.name}</p>
+      <p class="foot-strap">{business.strapline}</p>
+    </div>
+    <div class="foot-cell">
+      <p class="foot-k">Telephone</p>
+      <p><a class="foot-big" href={business.phoneHref}>{business.phone}</a></p>
+    </div>
+    <div class="foot-cell">
+      <p class="foot-k">Email</p>
+      <p><a class="foot-big foot-big--email" href={`mailto:${business.email}`}>{business.email}</a></p>
+    </div>
+    <div class="foot-cell">
+      <p class="foot-k">Studio</p>
+      <address>{business.address.line1}<br />{business.address.locality}, {business.address.region}<br />{business.address.postcode}</address>
+    </div>
+    <div class="foot-cell foot-cell--social">
+      <p class="foot-k">Elsewhere</p>
+      <ul class="foot-social" role="list">
+        {business.socials.map((s) => (
+          <li><a href={s.href} rel="noopener" target="_blank">{s.label}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 8.5l5-5M4.5 3.5h4v4" /></svg><span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="foot-cell foot-cell--legal">
+      <p>© {year} {business.name}. Designed by {business.designer}.</p>
+      <p>Drawings are illustrative unless captioned with a client garden.</p>
+    </div>
+  </div>
+</footer>

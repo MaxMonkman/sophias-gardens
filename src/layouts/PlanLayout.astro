@@ -1,0 +1,61 @@
+---
+import Head from '../components/Head.astro';
+import TitleBlock from '../components/plan/TitleBlock.astro';
+import SheetIndex from '../components/plan/SheetIndex.astro';
+import PlanFooter from '../components/plan/PlanFooter.astro';
+import { navItems, type Sheet } from '../components/plan/sheets';
+import { business } from '../content/site';
+import '../styles/base.css';
+import '../styles/plan.css';
+
+interface Props { title?: string; description?: string; sheets: Sheet[]; current: 'home' | 'work' }
+const { title, description, sheets, current } = Astro.props;
+// Every tracked sheet section publishes a named view timeline; the fixed title block reads them.
+const scope = sheets.map((s) => `--sh-${s.id}`).join(', ');
+---
+<html lang="en-GB">
+  <head>
+    <Head title={title} description={description} themeColor="#F3F5F0" fonts={['/fonts/archivo.woff2', '/fonts/martian-mono.woff2']} />
+  </head>
+  <body class="plan" style={`timeline-scope: ${scope};`}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="frame" aria-hidden="true"></div>
+
+    <header class="topbar">
+      <a class="wordmark" href="/plan/" aria-label={`${business.name}, home`}>
+        <svg class="wordmark-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" /><path d="M16 1.5V30.5M1.5 16H30.5" /><circle cx="16" cy="16" r="6" /></svg>
+        <span>{business.name}</span>
+      </a>
+      <nav class="topnav" aria-label="Main">
+        <ul>
+          {navItems.map((n) => (
+            <li><a href={n.href} aria-current={current === 'work' && n.label === 'Work' ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <a class="topbar-phone" href={business.phoneHref}><span class="visually-hidden">Call Sophia on </span>{business.phone}</a>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <PlanFooter />
+    <TitleBlock sheets={sheets} />
+    <SheetIndex current={current} />
+
+    <script>
+      // The sheet index is a native popover. Two small jobs only: close it when a sheet is
+      // chosen, and put focus on the first sheet of this page when it opens.
+      const sx = document.getElementById('sheet-index');
+      if (sx) {
+        sx.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement).closest('a')) sx.hidePopover();
+        });
+        sx.addEventListener('toggle', (e) => {
+          if ((e as ToggleEvent).newState === 'open') sx.querySelector<HTMLElement>('[data-here]')?.focus();
+        });
+      }
+    </script>
+  </body>
+</html>

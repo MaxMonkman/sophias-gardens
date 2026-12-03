@@ -1,0 +1,53 @@
+---
+/** The sheet index: a native popover laid out as a drawing register, with a live sheet preview. */
+import Pic from './Pic.astro';
+import { homeSheets, workSheets } from './sheets';
+import { business } from '../../content/site';
+interface Props { current: 'home' | 'work' }
+const { current } = Astro.props;
+const groups = [
+  { key: 'home', label: 'Home', sheets: homeSheets },
+  { key: 'work', label: 'Work', sheets: workSheets },
+];
+---
+<div id="sheet-index" class="sx" popover aria-labelledby="sx-title">
+  <div class="sx-head">
+    <h2 id="sx-title" class="sx-title">Sheet index</h2>
+    <p class="sx-meta">{business.name} <span class="sx-sep" aria-hidden="true"></span> <span class="mono">{homeSheets.length + workSheets.length}</span> sheets</p>
+    <button class="sx-close" type="button" popovertarget="sheet-index" popovertargetaction="hide">
+      <span>Close</span>
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
+    </button>
+  </div>
+
+  <div class="sx-body">
+    <div class="sx-register">
+      <div class="sx-cols" aria-hidden="true"><span>No.</span><span>Title</span><span>Scale</span></div>
+      {groups.map((g) => (
+        <section class="sx-group" aria-label={`${g.label} sheets`}>
+          <ol class="sx-list" role="list">
+            {g.sheets.map((s, i) => (
+              <li>
+                <a class="sx-row" href={s.href} data-here={g.key === current && i === 0 ? '' : undefined} aria-current={g.key === current && g.key === 'work' ? 'page' : undefined}>
+                  <span class="sx-no">{s.no}</span>
+                  <span class="sx-name">{s.title}</span>
+                  <span class="sx-scale">{s.scale}</span>
+                  <span class="sx-thumb" aria-hidden="true">
+                    <Pic src={s.thumb} alt="" widths={[300, 450]} sizes="(min-width: 960px) 420px, 1px" />
+                    <span class="sx-thumb-cap"><span class="mono">{s.no}</span> {s.title}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+    <div class="sx-preview" aria-hidden="true"></div>
+  </div>
+
+  <div class="sx-foot">
+    <a href={business.phoneHref}>{business.phone}</a>
+    <a href={`mailto:${business.email}`}>{business.email}</a>
+  </div>
+</div>

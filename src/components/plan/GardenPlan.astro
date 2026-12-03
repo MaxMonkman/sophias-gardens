@@ -1,0 +1,226 @@
+---
+/**
+ * An illustrative garden layout and planting plan, drawn by hand in plan convention.
+ * 100 user units = 1 m. Every stroked line carries pathLength="1" so CSS can draw it
+ * (stroke-dashoffset 1 -> 0), and --d (0..1) staggers it through the drawing order.
+ */
+interface Props { uid: string; class?: string }
+const { uid, class: cls } = Astro.props;
+const id = (s: string) => `${uid}-${s}`;
+const url = (s: string) => `url(#${id(s)})`;
+
+/** Scalloped tree canopy: n outward arcs around a circle. */
+const canopy = (cx: number, cy: number, r: number, n: number) => {
+  const pts = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)].map((v) => +v.toFixed(1));
+  });
+  const ra = +(2 * r * Math.sin(Math.PI / n) * 0.62).toFixed(1);
+  return `M${pts[0][0]} ${pts[0][1]}` + pts.map((_, i) => {
+    const p = pts[(i + 1) % n];
+    return `A${ra} ${ra} 0 0 1 ${p[0]} ${p[1]}`;
+  }).join('') + 'Z';
+};
+
+type Wash = 'chart' | 'plum' | 'sky' | 'hedge';
+// Shrubs and perennial drifts, placed by eye in the borders: [x, y, r, wash]
+const plants: [number, number, number, Wash][] = [
+  // south-west border
+  [452, 652, 44, 'plum'], [536, 712, 34, 'hedge'], [430, 806, 50, 'hedge'], [548, 826, 32, 'plum'],
+  [150, 640, 38, 'sky'], [482, 868, 22, 'chart'], [360, 680, 18, 'chart'], [334, 708, 14, 'chart'],
+  [368, 726, 13, 'chart'], [514, 628, 15, 'sky'], [538, 646, 12, 'sky'], [612, 790, 26, 'plum'],
+  [648, 840, 18, 'chart'], [600, 852, 14, 'chart'], [372, 860, 20, 'sky'], [340, 838, 13, 'sky'],
+  // east border
+  [1210, 528, 40, 'plum'], [1290, 568, 28, 'chart'], [1476, 500, 38, 'hedge'], [1200, 640, 34, 'sky'],
+  [1226, 806, 46, 'hedge'], [1306, 846, 28, 'plum'], [1488, 850, 28, 'chart'], [1270, 612, 15, 'chart'],
+  [1296, 634, 12, 'chart'], [1262, 650, 11, 'chart'], [1168, 724, 17, 'plum'], [1188, 752, 13, 'plum'],
+  [1152, 820, 20, 'sky'], [1520, 600, 18, 'sky'], [1110, 600, 14, 'chart'], [1088, 632, 12, 'chart'],
+  // pond margin and lawn edge
+  [1002, 830, 14, 'sky'], [1016, 800, 10, 'sky'], [1048, 852, 22, 'hedge'], [700, 880, 12, 'plum'],
+  // around the deck
+  [1158, 470, 18, 'plum'], [1520, 452, 14, 'chart'],
+];
+// Clipped hedges as rows of overlapping circles
+const hedgeW = Array.from({ length: 10 }, (_, i) => [108, 618 + i * 29] as const);
+const hedgeN = Array.from({ length: 20 }, (_, i) => [596 + i * 28.5, 93 - i * 0.4] as const);
+const trees = [
+  { tag: 'T1', x: 250, y: 768, r: 118, n: 14, tx: 330, ty: 676 },
+  { tag: 'T2', x: 1398, y: 712, r: 128, n: 15, tx: 1300, ty: 610 },
+  { tag: 'T3', x: 1040, y: 228, r: 82, n: 11, tx: 1110, ty: 160 },
+];
+const pathD = 'M590 552C680 680 800 700 900 650C1000 600 1100 480 1240 440';
+const pondD = 'M740 800C738 760 810 745 880 752C955 758 1000 778 995 812C990 846 915 862 840 856C770 850 742 832 740 800Z';
+const pondInner = 'M772 801C771 775 820 766 878 771C935 776 966 790 962 811C958 832 905 842 845 838C792 834 773 822 772 801Z';
+const d = (n: number) => `--d:${n.toFixed(3)}`;
+---
+<svg class:list={['gplan', cls]} viewBox="0 0 1600 1000" role="img" aria-labelledby={id('t')} xmlns="http://www.w3.org/2000/svg">
+  <title id={id('t')}>Illustrative garden plan: a house and sandstone terrace, a curving gravel path past a wildlife pond to a larch deck under a pergola, lawn, three trees, hedges and planted borders, with north arrow and a five-metre scale bar.</title>
+  <defs>
+    <pattern id={id('poche')} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="9" class="hatch" />
+    </pattern>
+    <pattern id={id('pave')} width="96" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(-2)">
+      <path d="M0 0H96M0 24H96M0 0V24M48 0V24M24 24V48M72 24V48" class="hatch" />
+    </pattern>
+    <pattern id={id('deck')} width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-1.5)">
+      <line x1="0" y1="0" x2="12" y2="0" class="hatch" />
+    </pattern>
+    <pattern id={id('gravel')} width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" class="film" /><circle cx="3" cy="4" r="1.1" class="stip" /><circle cx="10" cy="10" r="0.9" class="stip" /><circle cx="11" cy="2" r="0.6" class="stip" />
+    </pattern>
+    <pattern id={id('lawn')} width="34" height="30" patternUnits="userSpaceOnUse">
+      <path d="M4 8l2-5M7 8l1-6M10 8l-1-5" class="hatch hatch--fine" /><path d="M21 24l2-5M24 24l1-6M27 24l-1-5" class="hatch hatch--fine" />
+    </pattern>
+    <pattern id={id('water')} width="60" height="16" patternUnits="userSpaceOnUse">
+      <path d="M4 8h22M36 8h12" class="hatch hatch--water" />
+    </pattern>
+  </defs>
+
+  <!-- dimension: overall width and depth -->
+  <g class="dm" style={d(0.92)}>
+    <path class="ln" pathLength="1" d="M70 72V20M1530 54V20M1545 880h44M1530 60h59" />
+    <path class="ln" pathLength="1" d="M60 30H1540M1580 50V890" />
+    <path class="tick" d="M62 38l16-16M1522 38l16-16M1572 58l16-16M1572 898l16-16" />
+    <text class="t-mono t-dim" x="800" y="22" text-anchor="middle">14.60</text>
+    <text class="t-mono t-dim" transform="translate(1570 470) rotate(-90)" text-anchor="middle">8.20</text>
+  </g>
+
+  <!-- boundary with fence posts -->
+  <g style={d(0)}>
+    <path class="ln ln--bound" pathLength="1" d="M70 80L1530 60L1545 880L85 900Z" />
+    <path class="posts" d="M70 80L1530 60L1545 880L85 900Z" />
+  </g>
+
+  <!-- lawn -->
+  <path class="fl" style={d(0.55)} fill={url('lawn')} d="M662 132L1150 124C1168 260 1164 330 1140 400C1080 470 990 560 900 612C820 648 724 618 666 560Z" />
+  <path class="ln ln--thin" pathLength="1" style={d(0.55)} d="M662 132L1150 124C1168 260 1164 330 1140 400C1080 470 990 560 900 612C820 648 724 618 666 560Z" />
+
+  <!-- gravel path: edged, stippled -->
+  <path class="ln ln--path" pathLength="1" style={d(0.26)} d={pathD} />
+  <path class="fl fl--path" style={d(0.3)} stroke={url('gravel')} d={pathD} />
+
+  <!-- house -->
+  <g style={d(0.08)}>
+    <path class="fl" fill={url('poche')} d="M100 110H560V300H470V370H100Z" />
+    <path class="ln ln--heavy" pathLength="1" d="M100 110H560V300H470V370H100Z" />
+    <path class="ln ln--thin" pathLength="1" d="M222 370V424A54 54 0 0 0 276 370" />
+  </g>
+
+  <!-- terrace -->
+  <g style={d(0.16)}>
+    <path class="fl" fill={url('pave')} d="M100 370H470V300H640V540C600 590 520 600 440 600H100Z" />
+    <path class="ln" pathLength="1" d="M100 370H470V300H640V540C600 590 520 600 440 600H100Z" />
+    <!-- table and chairs, for scale -->
+    <circle class="ln ln--thin knock" pathLength="1" cx="318" cy="478" r="36" />
+    <path class="ln ln--thin knock" pathLength="1" d="M300 420h36v18h-36zM300 518h36v18h-36zM260 460h18v36h-18zM358 460h18v36h-18z" />
+  </g>
+
+  <!-- deck and pergola over (dashed: overhead) -->
+  <g style={d(0.36)}>
+    <path class="fl" fill={url('deck')} d="M1175 92L1520 84L1528 410C1440 450 1320 455 1230 430C1195 330 1180 220 1175 92Z" />
+    <path class="ln" pathLength="1" d="M1175 92L1520 84L1528 410C1440 450 1320 455 1230 430C1195 330 1180 220 1175 92Z" />
+    <path class="ln ln--thin" pathLength="1" d="M1244 454C1330 476 1440 470 1530 432" />
+  </g>
+  <g class="pergola" style={d(0.44)}>
+    <rect class="overhead" x="1330" y="102" width="180" height="228" />
+    <path class="overhead" d="M1320 114H1520M1320 137H1520M1320 160H1520M1320 183H1520M1320 206H1520M1320 229H1520M1320 252H1520M1320 275H1520M1320 298H1520M1320 321H1520" />
+    <path class="post" d="M1326 98h12v12h-12zM1502 98h12v12h-12zM1326 322h12v12h-12zM1502 322h12v12h-12z" />
+  </g>
+
+  <!-- pond -->
+  <g style={d(0.5)}>
+    <path class="pl-wash wash--sky" style="--wo:.45" d={pondD} />
+    <path class="fl" fill={url('water')} d={pondInner} />
+    <path class="ln" pathLength="1" d={pondD} />
+    <path class="ln ln--thin ln--dash" pathLength="1" d={pondInner} />
+    <g class="pebbles knock"><circle cx="752" cy="812" r="5" /><circle cx="764" cy="824" r="4" /><circle cx="750" cy="828" r="3.5" /><circle cx="776" cy="836" r="4.5" /><circle cx="762" cy="840" r="3" /></g>
+  </g>
+
+  <!-- hedges -->
+  <g class="hedge">
+    {hedgeW.map(([x, y], i) => (
+      <g class="pl" style={d(0.6 + i * 0.006)}>
+        <circle class="pl-wash wash--hedge" cx={x + 3} cy={y + 2} r="21" />
+        <circle class="ln ln--thin" pathLength="1" cx={x} cy={y} r="19" />
+      </g>
+    ))}
+    {hedgeN.map(([x, y], i) => (
+      <g class="pl" style={d(0.6 + i * 0.004)}>
+        <circle class="pl-wash wash--hedge" cx={x + 3} cy={y + 2} r="19" />
+        <circle class="ln ln--thin" pathLength="1" cx={x} cy={y} r="17" />
+      </g>
+    ))}
+  </g>
+
+  <!-- shrubs and perennials -->
+  {plants.map(([x, y, r, w], i) => (
+    <g class="pl" style={d(0.64 + (i / plants.length) * 0.24)}>
+      <circle class:list={['pl-wash', `wash--${w}`]} cx={x + r * 0.09} cy={y + r * 0.07} r={r * 1.04} />
+      <circle class="ln ln--thin" pathLength="1" cx={x} cy={y} r={r} />
+      {r > 24 && <path class="pl-x" d={`M${x - 4} ${y}h8M${x} ${y - 4}v8`} />}
+    </g>
+  ))}
+
+  <!-- trees: canopy, stem, tag -->
+  {trees.map((t, i) => (
+    <g class="pl pl--tree" style={d(0.72 + i * 0.06)}>
+      <circle class="pl-wash wash--hedge wash--soft" cx={t.x + 8} cy={t.y + 6} r={t.r} />
+      <path class="ln" pathLength="1" d={canopy(t.x, t.y, t.r, t.n)} />
+      <circle class="ln ln--thin" pathLength="1" cx={t.x} cy={t.y} r="7" />
+      <path class="pl-x" d={`M${t.x - 16} ${t.y}h32M${t.x} ${t.y - 16}v32`} />
+    </g>
+  ))}
+
+  <!-- labels -->
+  <g class="lb" style={d(0.9)}>
+    <text class="t-label t-big" x="330" y="236" text-anchor="middle">House</text>
+    <text class="t-mono t-lvl" x="330" y="266" text-anchor="middle">FFL +0.00</text>
+    <text class="t-label" x="120" y="580">Sandstone terrace</text>
+    <text class="t-mono t-lvl" x="530" y="580">-0.15</text>
+    <text class="t-label t-big t-wide" x="880" y="380" text-anchor="middle">Lawn</text>
+    <text class="t-label" x="1196" y="392">Larch deck</text>
+    <text class="t-mono t-lvl" x="1196" y="416">+0.45</text>
+    <text class="t-label" x="1420" y="220" text-anchor="middle">Pergola over</text>
+    <text class="t-label" x="868" y="808" text-anchor="middle">Wildlife pond</text>
+    <path class="leader" d="M962 618L1010 694H1100" />
+    <circle class="leader-dot" cx="962" cy="618" r="4" />
+    <text class="t-label" x="1016" y="686">Gravel path</text>
+    <text class="t-label" transform="translate(150 760) rotate(-90)" text-anchor="middle">Beech hedge</text>
+    {trees.map((t) => (
+      <g>
+        <path class="leader" d={`M${t.x + t.r * 0.5} ${t.y - t.r * 0.5}L${t.tx} ${t.ty}`} />
+        <circle class="tag" cx={t.tx} cy={t.ty} r="19" />
+        <text class="t-mono t-tag" x={t.tx} y={t.ty + 6} text-anchor="middle">{t.tag}</text>
+      </g>
+    ))}
+  </g>
+
+  <!-- legend band: north arrow, scale bar, key -->
+  <g class="dm legend" style={d(0.96)}>
+    <g transform="translate(110 956)">
+      <circle class="ln ln--thin" pathLength="1" r="30" />
+      <path class="na-fill" d="M0 -40L12 14L0 6Z" />
+      <path class="na-open" d="M0 -40L-12 14L0 6Z" />
+      <text class="t-label" x="0" y="-48" text-anchor="middle">N</text>
+    </g>
+    <g transform="translate(200 946)">
+      <path class="sb-fill" d="M0 0h100v10H0zM200 0h100v10H200zM400 0h100v10H400z" />
+      <rect class="sb-line" x="0" y="0" width="500" height="10" />
+      <g class="t-mono t-dim t-small">
+        <text x="0" y="36" text-anchor="middle">0</text><text x="100" y="36" text-anchor="middle">1</text>
+        <text x="200" y="36" text-anchor="middle">2</text><text x="300" y="36" text-anchor="middle">3</text>
+        <text x="400" y="36" text-anchor="middle">4</text><text x="500" y="36" text-anchor="middle">5 m</text>
+      </g>
+    </g>
+    <g class="key" transform="translate(800 956)">
+      <circle class="pl-wash wash--hedge" cx="0" cy="0" r="14" /><circle class="key-ln" r="13" />
+      <text class="t-label" x="24" y="7">Hedge, trees</text>
+      <circle class="pl-wash wash--plum" cx="200" cy="0" r="14" /><circle class="key-ln" cx="200" r="13" />
+      <text class="t-label" x="224" y="7">Shrubs</text>
+      <circle class="pl-wash wash--chart" cx="350" cy="0" r="14" /><circle class="key-ln" cx="350" r="13" />
+      <text class="t-label" x="374" y="7">Perennials</text>
+      <circle class="pl-wash wash--sky" cx="530" cy="0" r="14" /><circle class="key-ln" cx="530" r="13" />
+      <text class="t-label" x="554" y="7">Marginals</text>
+    </g>
+  </g>
+</svg>
