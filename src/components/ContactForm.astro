@@ -105,6 +105,11 @@ const { id = 'contact-form', submitLabel = 'Send to Sophia', compact = false } =
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
       if (!form.reportValidity()) return;
+      if (import.meta.env.PUBLIC_NOINDEX === 'true') {
+        form.dataset.state = 'error';
+        status.textContent = 'This is a design preview, so messages aren’t sent. Call 07866 124376 or email sophia@sophias-gardens.co.uk.';
+        return;
+      }
       form.dataset.state = 'sending';
       status.textContent = 'Sending…';
       try {

@@ -12,6 +12,7 @@ const {
   themeColor = '#2f4a2a',
   ogImage,
 } = Astro.props;
+const noindex = import.meta.env.PUBLIC_NOINDEX === 'true';
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://www.sophias-gardens.co.uk');
 
 const jsonLd = {
@@ -35,6 +36,7 @@ const jsonLd = {
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
+{noindex && <meta name="robots" content="noindex, nofollow" />}
 <meta name="theme-color" content={themeColor} />
 <meta name="color-scheme" content="light" />
 <meta property="og:type" content="website" />
@@ -48,7 +50,7 @@ const jsonLd = {
 <link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin />
 <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
 <!-- Instant navigations: prerender same-origin pages on hover/press (Speculation Rules API). -->
-<script type="speculationrules" set:html={JSON.stringify({
+{!noindex && <script type="speculationrules" set:html={JSON.stringify({
   prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
-})} />
+})} />}
 <slot />
