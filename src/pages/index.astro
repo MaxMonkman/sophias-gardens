@@ -48,6 +48,11 @@ const helpOptions = [
 ];
 const addresses = ['sophiasgardens.co.uk', 'sophias-gardens.co.uk', 'Both / not sure'];
 const devices = ['Phone', 'Tablet', 'Laptop / computer'];
+const findOptions = ['Word of mouth / recommendation', 'Google search', 'Houzz', 'Facebook', 'Instagram', 'Love Your Garden / TV', 'Previous clients coming back'];
+const actionOptions = ['Phone you', 'Send an enquiry form', 'Book a consultation directly', 'Download a brochure or price guide', 'Follow you on social media'];
+const infoOptions = ['Past gardens / portfolio', 'How the process works', 'Prices or price guide', 'Reviews', 'About you', 'Areas covered', 'Garden advice / blog'];
+const goalOptions = ['More enquiries', 'Bigger or better-fitting projects', 'Fewer time-wasting enquiries', 'Show up higher on Google locally', 'Look more professional / up to date', 'Save time answering the same questions'];
+const updateOptions = ['Add new projects and photos', 'Edit text', 'Post news or advice', 'Nothing; Max can do it'];
 ---
 <html lang="en-GB">
 <head><Head title="Sophia's Gardens: three design directions" description="Three design directions for the Sophia's Gardens website, side by side." /></head>
@@ -130,6 +135,63 @@ const devices = ['Phone', 'Tablet', 'Laptop / computer'];
       <div class="field">
         <label for="q7"><span class="legendlike">Anything in the text that’s wrong, out of date, or missing?</span></label>
         <textarea id="q7" name="text" rows="4" data-q="Anything in the text that's wrong, out of date, or missing?"></textarea>
+      </div>
+
+      <div class="plan">
+        <h3>Planning a good website</h3>
+        <p class="hint">Before the design, it helps to be clear on three things. Answer as much or as little as you like; rough notes are perfect.</p>
+        <ul class="three">
+          <li><b>Who</b> the website is for</li>
+          <li><b>What journey</b> they take from first hearing about you to getting in touch</li>
+          <li><b>What you want</b> the website to achieve</li>
+        </ul>
+      </div>
+
+      <div class="field">
+        <label for="p1"><span class="legendlike">Who are your ideal clients?</span></label>
+        <p class="hint" id="p1h">Think about age, where they live, the kind of home and garden, typical budget, and whether they’ve worked with a designer before.</p>
+        <textarea id="p1" name="plan_clients" rows="4" aria-describedby="p1h" data-q="Who are your ideal clients?"></textarea>
+      </div>
+      <div class="field">
+        <label for="p2"><span class="legendlike">What do they usually worry about or ask before they get in touch?</span></label>
+        <p class="hint" id="p2h">e.g. cost, how long it takes, whether it’ll suit a small or sloping garden, who builds it.</p>
+        <textarea id="p2" name="plan_worries" rows="4" aria-describedby="p2h" data-q="What do they usually worry about or ask before they get in touch?"></textarea>
+      </div>
+      <fieldset data-q="How do clients usually find you now?">
+        <legend>How do clients usually find you now?</legend>
+        {findOptions.map((o) => <label class="opt"><input type="checkbox" name="plan_find" value={o} /> <span>{o}</span></label>)}
+        <label class="line">Other
+          <input type="text" name="plan_find_other" data-q="How do clients usually find you now? Other" />
+        </label>
+      </fieldset>
+      <div class="field">
+        <label for="p4"><span class="legendlike">Their journey: what usually happens from first hearing about you to booking?</span></label>
+        <p class="hint" id="p4h">Example: a friend recommends Sophia → they look at past gardens → read reviews → check how the process and pricing work → phone or send a message.</p>
+        <textarea id="p4" name="plan_journey" rows="4" aria-describedby="p4h" data-q="Their journey: what usually happens from first hearing about you to booking?"></textarea>
+      </div>
+      <fieldset data-q="What should someone do after visiting the site?">
+        <legend>What should someone do after visiting the site?</legend>
+        {actionOptions.map((o) => <label class="opt"><input type="checkbox" name="plan_action" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+      <div class="field">
+        <label for="p6"><span class="legendlike">What makes you different from other garden designers?</span></label>
+        <textarea id="p6" name="plan_different" rows="4" data-q="What makes you different from other garden designers?"></textarea>
+      </div>
+      <fieldset data-q="What information matters most on the site?">
+        <legend>What information matters most on the site?</legend>
+        {infoOptions.map((o) => <label class="opt"><input type="checkbox" name="plan_info" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+      <fieldset data-q="What do you want the website to achieve?">
+        <legend>What do you want the website to achieve?</legend>
+        {goalOptions.map((o) => <label class="opt"><input type="checkbox" name="plan_goal" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+      <fieldset data-q="What would you like to update yourself?">
+        <legend>What would you like to update yourself?</legend>
+        {updateOptions.map((o) => <label class="opt"><input type="checkbox" name="plan_update" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+      <div class="field">
+        <label for="p10"><span class="legendlike">Anything else about your clients or business the website should reflect?</span></label>
+        <textarea id="p10" name="plan_else" rows="6" data-q="Anything else about your clients or business the website should reflect?"></textarea>
       </div>
 
       <fieldset data-q="Which is your website address?">
@@ -316,6 +378,11 @@ const devices = ['Phone', 'Tablet', 'Laptop / computer'];
   .feedback .small a { display: inline-block; padding: .6rem 0; }
   .feedback .done { font-size: 1.25rem; line-height: 1.5; padding: 1.5rem; background: #eef6ee; border: 1.5px solid #2e7d32; border-radius: 6px; }
   .feedback [hidden] { display: none !important; }
+  .feedback .plan { margin: 0 0 2.5rem; padding-top: 2rem; border-top: 1px solid #ddd; }
+  .landing .feedback .plan h3 { font: 600 1.5rem/1.3 system-ui, sans-serif; margin: 0 0 .5rem; }
+  .feedback .three { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .landing .feedback .three { display: grid; margin: 0; }
+  .feedback .three li { border-left: 3px solid #161616; padding: .25rem 0 .25rem .75rem; line-height: 1.5; }
   @media (max-width: 600px) { .feedback .primary { width: 100%; } .feedback .secondary { width: 100%; } .feedback .btns { flex-direction: column; } }
   @media (max-width: 800px) { .landing .grid { grid-template-columns: 1fr; gap: 3rem; } }
 </style>
