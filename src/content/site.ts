@@ -36,7 +36,7 @@ export const business = {
   },
   geo: { lat: 54.953, lng: -1.5715 },
   experienceYears: 20,
-  rating: { value: 4.9, count: 16, source: 'Houzz', workQuality: 5.0, communication: 4.8, value: 4.7 },
+  rating: { value: 4.9, count: 16, source: 'Houzz', workQuality: 5.0, communication: 4.8, valueForMoney: 4.7 },
   typicalJob: '£2,000 – £150,000',
   socials: [
     { label: 'Instagram', href: 'https://www.instagram.com/sophias_gardens' },
