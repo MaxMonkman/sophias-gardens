@@ -1,0 +1,49 @@
+---
+/**
+ * Before -> plan -> after. Three real images stacked; a native range input drives one
+ * custom property (--v, 0..200) and CSS clips the plan and the built garden over the
+ * before photo. Works with keyboard (arrows, Page Up/Down, Home/End) and reduced motion.
+ */
+import Pic from './Pic.astro';
+import { image, type Project } from '../../content/site';
+interface Props { project: Project }
+const { project } = Astro.props;
+const start = 100;
+const meta = image(project.before!);
+---
+<figure class="scrub" style={`--v:${start}`} data-scrub>
+  <div class="scrub-stage" style={`aspect-ratio:${meta.width}/${meta.height}`}>
+    <div class="scrub-layer scrub-layer--before">
+      <Pic src={project.before!} alt={`${project.place}, before: a plain lawn and patio looking out to the valley`} widths={[300, 450]} sizes="(min-width: 960px) 450px, 92vw" />
+    </div>
+    <div class="scrub-layer scrub-layer--plan">
+      <Pic src={project.plan!} alt={`${project.place}: Sophia's layout plan for the garden`} widths={[300, 450]} sizes="(min-width: 960px) 450px, 92vw" />
+    </div>
+    <div class="scrub-layer scrub-layer--after">
+      <Pic src={project.after!} alt={`${project.place}, after: a curved path through planting to a cedar pergola and deck`} widths={[300, 450]} sizes="(min-width: 960px) 450px, 92vw" />
+    </div>
+    <span class="scrub-edge scrub-edge--plan" aria-hidden="true"></span>
+    <span class="scrub-edge scrub-edge--after" aria-hidden="true"></span>
+  </div>
+  <div class="scrub-control">
+    <label class="scrub-label" for="scrub-range">Before, plan, after</label>
+    <input class="scrub-range" id="scrub-range" type="range" min="0" max="200" step="2" value={start} aria-valuetext="The plan" />
+    <ol class="scrub-ticks" aria-hidden="true">
+      <li>Before</li><li>Plan</li><li>After</li>
+    </ol>
+  </div>
+</figure>
+
+<script>
+  for (const fig of document.querySelectorAll<HTMLElement>('[data-scrub]')) {
+    const r = fig.querySelector<HTMLInputElement>('input[type=range]')!;
+    const set = () => {
+      const v = +r.value;
+      fig.style.setProperty('--v', String(v));
+      r.setAttribute('aria-valuetext', v < 50 ? 'Before' : v < 100 ? 'Before, with the plan drawn over' : v < 150 ? 'The plan, with the garden appearing' : v < 200 ? 'The plan and the finished garden' : 'After');
+      if (v === 100) r.setAttribute('aria-valuetext', 'The plan');
+    };
+    r.addEventListener('input', set);
+    set();
+  }
+</script>

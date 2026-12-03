@@ -1,0 +1,46 @@
+---
+/**
+ * The fixed title block. It is the site's navigation: it names the project, the sheet you
+ * are on and its scale, turns its north arrow as you scroll, and opens the sheet index.
+ * The current sheet is chosen by CSS alone: each sheet row is shown while its section's
+ * view timeline crosses the middle of the viewport.
+ */
+import { business } from '../../content/site';
+import type { Sheet } from './sheets';
+interface Props { sheets: Sheet[] }
+const { sheets } = Astro.props;
+---
+<aside class="tb" aria-label="Title block">
+  <button class="tb-btn" type="button" popovertarget="sheet-index" aria-haspopup="dialog">
+    <span class="tb-proj">
+      <span class="tb-k">Project</span>
+      <span class="tb-name">{business.name}</span>
+      <span class="tb-sub">{business.address.locality}, {business.address.region}</span>
+    </span>
+    <span class="tb-na" aria-hidden="true">
+      <svg viewBox="-20 -24 40 46">
+        <circle r="15" />
+        <path class="na-fill" d="M0 -21L6 6L0 2Z" />
+        <path class="na-open" d="M0 -21L-6 6L0 2Z" />
+      </svg>
+      <span class="tb-n">N</span>
+    </span>
+    <span class="tb-stack">
+      {sheets.map((s, i) => (
+        <span class="tb-sheet" data-default={i === 0 ? '' : undefined} data-last={i === sheets.length - 1 ? '' : undefined} style={`--tl: --sh-${s.id}`}>
+          <span class="tb-cell tb-cell--title"><span class="tb-k">Sheet</span><span class="tb-title">{s.title}</span></span>
+          <span class="tb-cell tb-cell--no"><span class="tb-k">No.</span><span class="tb-no">{s.no}</span></span>
+          <span class="tb-cell tb-cell--scale"><span class="tb-k">Scale</span><span class="tb-scale">{s.scale}</span></span>
+        </span>
+      ))}
+    </span>
+    <span class="tb-cell tb-cell--prog" aria-hidden="true">
+      <span class="tb-k">Set</span>
+      <span class="tb-bar"><span class="tb-bar-fill"></span></span>
+    </span>
+    <span class="tb-open">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 3.5h15M2.5 8.5h15M2.5 13.5h15M2.5 3.5v13h15v-13M7 3.5v13" /></svg>
+      <span>Sheet index</span>
+    </span>
+  </button>
+</aside>

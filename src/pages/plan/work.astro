@@ -1,0 +1,120 @@
+---
+import PlanLayout from '../../layouts/PlanLayout.astro';
+import SheetHead from '../../components/plan/SheetHead.astro';
+import Pic from '../../components/plan/Pic.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import { workSheets, homeSheets } from '../../components/plan/sheets';
+import { business, projects, contact } from '../../content/site';
+
+const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const counties = ['Northumberland', 'Tyne & Wear', 'County Durham'] as const;
+const tagCount = new Map<string, number>();
+for (const p of projects) for (const t of p.tags) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+// Pure-CSS filtering: radio inputs + :has(). Rules are generated from the data at build time.
+const rules: string[] = [];
+for (const c of counties) {
+  rules.push(`.reg:has(#county-${slug(c)}:checked) .reg-row:not([data-county="${slug(c)}"]){display:none}`);
+}
+for (const [t] of tags) {
+  rules.push(`.reg:has(#tag-${slug(t)}:checked) .reg-row:not([data-tags~="${slug(t)}"]){display:none}`);
+}
+// Empty states: every county x tag combination with no projects shows the empty sheet.
+for (const c of counties) for (const [t] of tags) {
+  if (!projects.some((p) => p.county === c && p.tags.includes(t))) {
+    rules.push(`.reg:has(#county-${slug(c)}:checked):has(#tag-${slug(t)}:checked) .reg-empty{display:grid}`);
+  }
+}
+const css = rules.join('\n');
+const sheets = [...workSheets, homeSheets.find((s) => s.id === 'contact')!];
+---
+<PlanLayout
+  sheets={sheets}
+  current="work"
+  title={`Work: the drawing register | ${business.name}`}
+  description={`Fourteen gardens designed by ${business.designer} across Northumberland, Tyne & Wear and County Durham.`}
+>
+  <Fragment set:html={`<style>${css}</style>`} />
+
+  <section id="register" class="sheet reg" style="view-timeline-name: --sh-register" aria-labelledby="reg-h">
+    <SheetHead id="reg-h" no={workSheets[0].no} scale={workSheets[0].scale}>The work, as a drawing register</SheetHead>
+
+    <div class="reg-intro">
+      <p class="lede">{projects.length} gardens, filed like the sheets of a drawing set. Filter the register by county, or by what each garden needed to do.</p>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filter projects">
+      <fieldset class="filter">
+        <legend class="filter-k">County</legend>
+        <div class="filter-opts">
+          <input type="radio" name="county" id="county-all" value="all" checked />
+          <label for="county-all">All <span class="filter-n">{projects.length}</span></label>
+          {counties.map((c) => (
+            <>
+              <input type="radio" name="county" id={`county-${slug(c)}`} value={slug(c)} />
+              <label for={`county-${slug(c)}`}>{c} <span class="filter-n">{projects.filter((p) => p.county === c).length}</span></label>
+            </>
+          ))}
+        </div>
+      </fieldset>
+      <fieldset class="filter">
+        <legend class="filter-k">Brief</legend>
+        <div class="filter-opts">
+          <input type="radio" name="tag" id="tag-all" value="all" checked />
+          <label for="tag-all">Any <span class="filter-n">{projects.length}</span></label>
+          {tags.map(([t, n]) => (
+            <>
+              <input type="radio" name="tag" id={`tag-${slug(t)}`} value={slug(t)} />
+              <label for={`tag-${slug(t)}`}>{t} <span class="filter-n">{n}</span></label>
+            </>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+
+    <div class="reg-table">
+      <div class="reg-cols" aria-hidden="true">
+        <span>No.</span><span>Sheet</span><span>Garden</span><span>Location</span><span>Brief</span>
+      </div>
+      <ol class="reg-list" role="list" aria-label="Projects">
+        {projects.map((p, i) => (
+          <li class="reg-row" data-county={slug(p.county)} data-tags={p.tags.map(slug).join(' ')}>
+            <span class="reg-no mono">W-{String(i + 1).padStart(2, '0')}</span>
+            <figure class="reg-fig">
+              <Pic src={p.image} alt={p.alt} widths={[300, 450]} sizes="(min-width: 960px) 300px, 92vw" eager={i === 0} />
+            </figure>
+            <h2 class="reg-title">{p.title}</h2>
+            <p class="reg-loc">{p.place}<span>{p.county}</span></p>
+            <ul class="reg-tags" role="list">
+              {p.tags.map((t) => <li>{t}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+      <div class="reg-empty" role="status">
+        <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="4" y="4" width="112" height="72" /><path d="M4 4l112 72M116 4L4 76" /></svg>
+        <div>
+          <p class="reg-empty-h">No gardens in this combination yet.</p>
+          <p>Try another brief, or <label for="county-all">show every county</label> or <label for="tag-all">every brief</label>. Or tell me about yours: it could be the first.</p>
+        </div>
+      </div>
+      <p class="reg-count"><span class="reg-count-n"></span> of {projects.length} sheets shown</p>
+    </div>
+  </section>
+
+  <section id="contact" class="sheet contact" style="view-timeline-name: --sh-contact" aria-labelledby="ct-h">
+    <SheetHead id="ct-h" no="A-11" scale="NTS">{contact.heading}</SheetHead>
+    <div class="contact-grid">
+      <div class="contact-aside">
+        <p class="lede">{contact.intro}</p>
+        <dl class="fields fields--contact">
+          <div><dt>Telephone</dt><dd><a href={business.phoneHref}>{business.phone}</a></dd></div>
+          <div><dt>Email</dt><dd><a href={`mailto:${business.email}`}>{business.email}</a></dd></div>
+          <div><dt>Typical project</dt><dd>{business.typicalJob}</dd></div>
+        </dl>
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</PlanLayout>
