@@ -1,0 +1,34 @@
+---
+import { business, nav } from '../../content/site';
+import Icon from './Icon.astro';
+const hrefFor = (key: string) => (key === 'process' ? '/seasons/process/' : `/seasons/#${key}`);
+const year = new Date().getFullYear();
+---
+<footer class="s-footer" data-season="winter">
+  <p class="s-footer-word" aria-hidden="true">{business.name}</p>
+  <div class="s-footer-grid">
+    <address class="s-footer-col">
+      <h2 class="s-footer-h">Visit or call</h2>
+      <p>{business.address.line1}<br />{business.address.locality}, {business.address.region}<br />{business.address.postcode}</p>
+      <p><a href={business.phoneHref}><Icon name="phone" size={18} /> {business.phone}</a></p>
+      <p><a href={`mailto:${business.email}`}><Icon name="mail" size={18} /> {business.email}</a></p>
+    </address>
+    <nav class="s-footer-col" aria-label="Footer">
+      <h2 class="s-footer-h">Explore</h2>
+      <ul role="list">
+        {nav.map((n) => <li><a href={hrefFor(n.key)}>{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="s-footer-col">
+      <h2 class="s-footer-h">Follow the garden</h2>
+      <ul role="list">
+        {business.socials.map((s) => <li><a href={s.href} rel="me noopener" target="_blank">{s.label}<span class="visually-hidden"> (opens in a new tab)</span></a></li>)}
+      </ul>
+    </div>
+    <div class="s-footer-col s-footer-end">
+      <p>{business.strapline}.</p>
+      <p><a class="s-pill" href="#top">Back to spring <Icon name="bud" size={18} /></a></p>
+      <p class="s-footer-small">&copy; {year} {business.name}</p>
+    </div>
+  </div>
+</footer>

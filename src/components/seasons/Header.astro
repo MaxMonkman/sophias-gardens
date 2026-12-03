@@ -1,0 +1,67 @@
+---
+/**
+ * Top bar (wordmark, season dial, call, menu) and the blooming Popover menu.
+ * No JS needed to open/close; one tiny listener closes it after a link is chosen.
+ */
+import { business, nav } from '../../content/site';
+import Dial from './Dial.astro';
+import Icon from './Icon.astro';
+import Pic from './Pic.astro';
+interface Props { current?: string }
+const { current } = Astro.props;
+
+const hrefFor = (key: string) => (key === 'process' ? '/seasons/process/' : `/seasons/#${key}`);
+const previews: Record<string, { src: string; alt: string }> = {
+  work: { src: 'work/contemporary-rural-retreat-garden-wylam.jpg', alt: '' },
+  process: { src: 'process/stage5.jpg', alt: '' },
+  consultancy: { src: 'process/consultancy-stage2.jpg', alt: '' },
+  about: { src: 'hero/loved-by-clients.jpg', alt: '' },
+  areas: { src: 'locations/tea-house-meadow-stocksfield.jpg', alt: '' },
+  contact: { src: 'work/modern-natural-scandi-haven-durham.jpg', alt: '' },
+};
+---
+<header class="s-header">
+  <a class="s-wordmark" href="/seasons/" aria-label={`${business.name}, home`}>
+    <Icon name="bud" size={26} class="s-wordmark-mark" />
+    <span>{business.name}</span>
+  </a>
+  <Dial />
+  <a class="s-header-call" href={business.phoneHref}>
+    <Icon name="phone" size={18} />
+    <span>{business.phone}</span>
+  </a>
+  <button class="s-menu-btn" type="button" popovertarget="s-menu">
+    <span>Menu</span>
+    <Icon name="menu" size={22} />
+  </button>
+</header>
+
+<nav class="s-menu" id="s-menu" popover aria-label="Main">
+  <button class="s-menu-btn s-menu-close" type="button" popovertarget="s-menu" popovertargetaction="hide">
+    <span>Close</span>
+    <Icon name="close" size={22} />
+  </button>
+  <ol class="s-menu-list" role="list">
+    {nav.map((item, i) => (
+      <li class="s-menu-item" style={`--i:${i}`}>
+        <a href={hrefFor(item.key)} aria-current={current === item.key ? 'page' : undefined}>
+          <span class="s-menu-word">{item.label}</span>
+          <Icon name="arrow" size={28} class="s-menu-arrow" />
+        </a>
+        <Pic src={previews[item.key].src} alt={previews[item.key].alt} pictureClass="s-menu-peek" sizes="360px" />
+      </li>
+    ))}
+  </ol>
+  <div class="s-menu-foot">
+    <a class="s-pill s-pill--invert" href="/seasons/#contact">Start your garden <Icon name="arrow" size={20} /></a>
+    <a class="s-menu-line" href={business.phoneHref}><Icon name="phone" size={18} /> {business.phone}</a>
+    <a class="s-menu-line" href={`mailto:${business.email}`}><Icon name="mail" size={18} /> {business.email}</a>
+  </div>
+</nav>
+
+<script is:inline>
+  (() => {
+    const m = document.getElementById('s-menu');
+    m && m.addEventListener('click', (e) => { if (e.target.closest('a') && m.matches(':popover-open')) m.hidePopover(); });
+  })();
+</script>
