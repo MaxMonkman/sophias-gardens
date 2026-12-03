@@ -1,0 +1,71 @@
+---
+import RoomsLayout from '../../../layouts/RoomsLayout.astro';
+import Threshold from '../../../components/rooms/Threshold.astro';
+import Arch from '../../../components/rooms/Arch.astro';
+import GateContact from '../../../components/rooms/GateContact.astro';
+import Icon from '../../../components/rooms/Icon.astro';
+import { projects, heroImages, accolades, business } from '../../../content/site';
+
+const p = projects.find((x) => x.slug === 'contemporary-rural-retreat')!;
+const view = heroImages.find((h) => h.src === 'hero/wylam-view.jpg')!;
+const evening = heroImages.find((h) => h.src === 'hero/wylam-evening.jpg')!;
+const tv = accolades.find((a) => a.title.includes('Love Your Garden'))!;
+
+const story = [
+  { key: 'before', label: 'Before', src: p.before!, alt: 'The Wylam garden before work began' },
+  { key: 'plan', label: 'The plan', src: p.plan!, alt: 'Sophia’s design plan for the Wylam garden' },
+  { key: 'after', label: 'After', src: p.after!, alt: 'The finished Wylam garden' },
+];
+---
+<RoomsLayout
+  here="orchard"
+  title={`${p.title}, ${p.place}: ${business.name}`}
+  description={`${p.title} in ${p.place}, ${p.county}: before, the plan, then the garden. ${tv.title}.`}
+>
+  <section class="room room--yew proj-hero" aria-labelledby="proj-h">
+    <div class="ph-grid">
+      <div class="ph-copy">
+        <a class="ph-back" href="/rooms/#work"><Icon name="back" /> The orchard</a>
+        <h1 id="proj-h" class="ph-h">{p.title}</h1>
+        <p class="ph-place">{p.place}, {p.county}</p>
+        <p class="ph-tv">{tv.title}, {tv.detail}.</p>
+        <ul class="ph-tags" role="list" aria-label="Garden features">
+          {p.tags.map((t) => <li>{t}</li>)}
+        </ul>
+      </div>
+      <Arch class="ph-arch" src={p.image} alt={p.alt} max={440} ratio="1 / 1" vt="crr-arch" eager />
+    </div>
+  </section>
+
+  <Threshold src={view.src} alt={view.alt} name="The view" place={view.place} align="end" focus="62% 50%" widths={[640, 960, 1200]} />
+
+  <section class="room room--lichen story" aria-labelledby="story-h">
+    <h2 id="story-h" class="story-h">Before, the plan, then the garden</h2>
+    <ol class="story-path" role="list">
+      {story.map((s, i) => (
+        <li class:list={['sp', `sp--${s.key}`]}>
+          <Arch src={s.src} alt={s.alt} max={420} ratio={i === 1 ? '5 / 4' : '1 / 1'} />
+          <h3 class="sp-h">{s.label}</h3>
+        </li>
+      ))}
+    </ol>
+    <svg class="story-line" viewBox="0 0 100 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+      <path d="M30 0C30 60 72 70 72 120S30 190 30 240 52 290 52 300" />
+    </svg>
+  </section>
+
+  <Threshold src={evening.src} alt={evening.alt} name="Evening" place={evening.place} align="end" widths={[640, 960, 1280, 1800, 2400]} />
+
+  <section class="room room--yew proj-tv" aria-labelledby="tv-h">
+    <div class="tv-grid">
+      <Arch src="locations/love-your-garden-wylam-northumberland.jpg" alt={`${p.title} in ${p.place}, as featured on Love Your Garden`} max={360} ratio="4 / 5" />
+      <div>
+        <h2 id="tv-h" class="tv-h">{tv.title}</h2>
+        <p class="tv-detail">{tv.detail}.</p>
+        <a class="btn btn--lime" href="/rooms/#work">Walk the rest of the orchard <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </section>
+
+  <GateContact />
+</RoomsLayout>

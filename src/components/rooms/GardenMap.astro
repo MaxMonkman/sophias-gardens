@@ -1,0 +1,81 @@
+---
+/**
+ * The "Garden map": a Popover API panel holding an authored plan of the garden.
+ * Hovering or focusing a link lights its room on the plan (pure CSS :has()).
+ * The only script closes the panel when a link is followed.
+ */
+import MapPlan from './MapPlan.astro';
+import { business } from '../../content/site';
+
+interface Props { here?: string }
+const { here = 'gate' } = Astro.props;
+
+const primary = [
+  { label: 'Work', href: '/rooms/#work', room: 'orchard', place: 'the orchard' },
+  { label: 'Process', href: '/rooms/#process', room: 'shed', place: 'the potting shed' },
+  { label: 'Consultancy', href: '/rooms/#consultancy', room: 'shed', place: 'the cold frames' },
+  { label: 'About', href: '/rooms/#about', room: 'glasshouse', place: 'the glasshouse' },
+  { label: 'Areas', href: '/rooms/#areas', room: 'boundary', place: 'the boundary' },
+  { label: 'Contact', href: '/rooms/#contact', room: 'gate', place: 'the gate' },
+];
+const secondary = [
+  { label: 'The terrace', href: '/rooms/#terrace', room: 'terrace' },
+  { label: 'The bench', href: '/rooms/#bench', room: 'bench' },
+  { label: 'The glasshouse', href: '/rooms/#glasshouse', room: 'glasshouse' },
+];
+---
+<button class="map-toggle" type="button" popovertarget="garden-map" aria-label="Open the garden map">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <path d="M3.5 20.5V10a8.5 8.5 0 0 1 17 0v10.5Z" />
+    <path d="M12 20.5v-5.5c0-2.5 2.5-3 2.5-5.5" />
+    <circle cx="8" cy="10.5" r="1.6" />
+    <circle cx="16.5" cy="15.5" r="1.3" />
+  </svg>
+  <span>Garden map</span>
+</button>
+
+<div class="map" id="garden-map" popover data-here={here} aria-label="Garden map">
+  <div class="map-inner">
+    <div class="map-head">
+      <p class="map-title">Garden map</p>
+      <button class="map-close" type="button" popovertarget="garden-map" popovertargetaction="hide">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        <span>Close</span>
+      </button>
+    </div>
+
+    <div class="map-sheet">
+      <MapPlan />
+    </div>
+
+    <nav class="map-nav" aria-label="Main">
+      <ul class="map-links" role="list">
+        {primary.map((l, i) => (
+          <li style={`--i:${i}`}>
+            <a href={l.href} data-room={l.room} data-map-link>
+              <span class="ml-label">{l.label}</span>
+              <span class="ml-place">{l.place}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul class="map-more" role="list">
+        {secondary.map((l) => (
+          <li><a href={l.href} data-room={l.room} data-map-link>{l.label}</a></li>
+        ))}
+      </ul>
+      <p class="map-call">
+        <a href={business.phoneHref}>{business.phone}</a>
+        <a href={`mailto:${business.email}`}>{business.email}</a>
+      </p>
+    </nav>
+  </div>
+</div>
+
+<script>
+  const map = document.getElementById('garden-map');
+  map?.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest('[data-map-link]');
+    if (link && map.matches(':popover-open')) map.hidePopover();
+  });
+</script>

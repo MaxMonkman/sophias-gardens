@@ -1,0 +1,43 @@
+---
+/**
+ * A threshold between rooms: a full-bleed photograph that starts as a narrow
+ * round-topped arch and opens to the whole room as you scroll (see rooms.css).
+ * Only the large hero photographs are used here.
+ */
+import { Picture } from 'astro:assets';
+import { image } from '../../content/site';
+
+interface Props {
+  src: string;
+  alt: string;
+  name: string;
+  place?: string;
+  align?: 'start' | 'end' | 'center';
+  widths?: number[];
+  focus?: string;
+}
+const { src, alt, name, place, align = 'start', widths = [640, 960, 1280, 1800], focus = '50% 50%' } = Astro.props;
+const meta = image(src);
+const w = widths.filter((x) => x <= meta.width);
+---
+<div class:list={['threshold', `threshold--${align}`]}>
+  <div class="th-stage">
+    <div class="th-frame">
+      <Picture
+        src={meta}
+        alt={alt}
+        formats={['avif', 'webp']}
+        widths={w}
+        sizes="100vw"
+        loading="lazy"
+        decoding="async"
+        class="th-img"
+        style={`object-position:${focus}`}
+      />
+    </div>
+    <div class="th-caption">
+      <p class="th-name">{name}</p>
+      {place && <p class="th-place">{place}</p>}
+    </div>
+  </div>
+</div>
