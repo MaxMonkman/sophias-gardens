@@ -1,0 +1,12 @@
+---
+/** The season dial: four marks round a ring, a needle that turns with the year (scroll). */
+import Icon from './Icon.astro';
+---
+<span class="dial" aria-hidden="true">
+  <span class="dial-ring"></span>
+  <Icon name="bud" size={14} class="dial-mark dial-mark--spring" />
+  <Icon name="sun" size={14} class="dial-mark dial-mark--summer" />
+  <Icon name="leaf" size={14} class="dial-mark dial-mark--autumn" />
+  <Icon name="frost" size={14} class="dial-mark dial-mark--winter" />
+  <span class="dial-needle"><span></span></span>
+</span>

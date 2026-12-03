@@ -1,0 +1,22 @@
+---
+import ContactForm from '../ContactForm.astro';
+import { business, contact } from '../../content/site';
+import Icon from './Icon.astro';
+---
+<section class="s-contact s-band cv-auto" id="contact" data-season="winter" aria-labelledby="contact-h">
+  <div class="s-contact-head">
+    <h2 class="s-display s-grow" id="contact-h">
+      <span class="s-line">Contact us now</span>
+      <span class="s-line">for your dream</span>
+      <span class="s-line">garden</span>
+    </h2>
+    <p class="s-lede">{contact.intro}</p>
+    <ul class="s-contact-direct" role="list">
+      <li><a href={business.phoneHref}><Icon name="phone" size={22} /><span>{business.phone}</span></a></li>
+      <li><a href={`mailto:${business.email}`}><Icon name="mail" size={22} /><span>{business.email}</span></a></li>
+    </ul>
+  </div>
+  <div class="s-contact-form">
+    <ContactForm />
+  </div>
+</section>

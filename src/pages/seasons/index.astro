@@ -1,0 +1,266 @@
+---
+import SeasonsLayout from '../../layouts/SeasonsLayout.astro';
+import Pic from '../../components/seasons/Pic.astro';
+import Icon from '../../components/seasons/Icon.astro';
+import Contact from '../../components/seasons/Contact.astro';
+import {
+  business, pillars, reasons, projects, services, pricingNote, accolades,
+  testimonials, locations, areasServed, about, consultancyStages, processStages, heroImages,
+} from '../../content/site';
+
+const hero = heroImages.find((h) => h.src === 'hero/wylam-view.jpg')!;
+const featured = projects.filter((p) => p.featured);
+const story = featured.find((p) => p.before && p.plan && p.after)!;
+const others = featured.filter((p) => p !== story);
+const rest = projects.filter((p) => !p.featured);
+const [concept, consultancy] = services;
+const lead = testimonials.find((t) => t.quote.includes('every season'))!;
+const quotes = testimonials.filter((t) => t !== lead).slice(0, 6);
+const [shortlist, tv, silver] = accolades;
+const credentials = accolades.slice(3);
+const sophia = processStages.find((s) => s.n === 3)!;
+// site.ts declares `rating.value` twice (4.9 overall, then 4.7 value-for-money); the
+// later key wins, so the overall score is restored here from PRODUCT.md until site.ts is fixed.
+const overall = 4.9;
+const valueScore = business.rating.value;
+const reasonShapes = ['leaf', 'pebble', 'bloom', 'leaf-r'];
+const reasonWidths = [[450], [450, 900], [450], [450]];
+---
+<SeasonsLayout current="home">
+  <!-- spring: the promise -->
+  <section class="s-hero" data-season="spring" aria-labelledby="hero-h">
+    <div class="s-hero-copy">
+      <h1 class="s-hero-h" id="hero-h">
+        <span class="s-line">A well-designed</span>
+        <span class="s-line">garden will</span>
+        <span class="s-line">change your life</span>
+      </h1>
+      <div class="s-hero-foot">
+        <p class="s-lede">{business.summary}</p>
+        <div class="s-actions">
+          <a class="s-pill" href="#contact">Start your garden <Icon name="arrow" size={20} /></a>
+          <a class="s-call" href={business.phoneHref}><Icon name="phone" size={20} /> <span>or call {business.phone}</span></a>
+        </div>
+        <p class="s-rating-chip">
+          <Icon name="star" size={18} />
+          <span><strong>{overall}</strong> on {business.rating.source}, from {business.rating.count} reviews</span>
+        </p>
+      </div>
+    </div>
+    <figure class="s-hero-fig">
+      <div class="s-hero-frame">
+        <Pic src={hero.src} alt={hero.alt} eager widths={[600, 900, 1200]} sizes="(min-width: 56em) 34vw, 92vw" class="s-hero-img" />
+      </div>
+      <figcaption>{hero.place}, Northumberland. {tv.title.replace('Featured on', 'As featured on')}.</figcaption>
+    </figure>
+  </section>
+
+  <!-- spring: three promises -->
+  <section class="s-pillars s-band" id="promise" data-season="spring" aria-labelledby="pillars-h">
+    <h2 class="visually-hidden" id="pillars-h">Three promises</h2>
+    <ol class="s-pillars-list" role="list">
+      {pillars.map((p, i) => (
+        <li class="s-pillar" style={`--n:${i}`}>
+          <h3 class="s-pillar-word s-grow"><span class="s-line">{p.title}</span></h3>
+          <p class="s-pillar-body">{p.body}</p>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- summer: reasons -->
+  <section class="s-reasons s-band cv-auto" id="why" data-season="summer" aria-labelledby="why-h">
+    <div class="s-reasons-head">
+      <h2 class="s-display s-grow" id="why-h">
+        <span class="s-line">Why</span>
+        <span class="s-line">Sophia’s</span>
+        <span class="s-line">Gardens</span>
+      </h2>
+    </div>
+    <div class="s-reasons-list">
+      {reasons.map((r, i) => (
+        <article class={`s-reason s-reason--${i % 2 ? 'r' : 'l'}`}>
+          <div class={`s-reason-pic s-shape--${reasonShapes[i]}`}>
+            <Pic src={r.image} alt={r.alt} widths={reasonWidths[i]} sizes="(min-width: 56em) 340px, 80vw" />
+          </div>
+          <div class="s-reason-text">
+            <h3 class="s-h3">{r.title}</h3>
+            <p>{r.body}</p>
+            {r.styles && (
+              <ul class="s-tags" role="list" aria-label="Garden styles">
+                {r.styles.map((s) => <li>{s}</li>)}
+              </ul>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- summer: selected work -->
+  <section class="s-work s-band cv-auto" id="work" data-season="summer" aria-labelledby="work-h">
+    <h2 class="s-display s-grow" id="work-h">
+      <span class="s-line">Selected</span>
+      <span class="s-line">work</span>
+    </h2>
+
+    <article class="s-story" aria-labelledby="story-h">
+      <header class="s-story-head">
+        <h3 class="s-h2" id="story-h">{story.title}</h3>
+        <p class="s-meta">{story.place}, {story.county}</p>
+        <ul class="s-tags" role="list">{story.tags.map((t) => <li>{t}</li>)}</ul>
+      </header>
+      <ol class="s-story-steps" role="list">
+        <li>
+          <div class="s-step-pic s-shape--pebble"><Pic src={story.before!} alt={`${story.title}: the garden before work began`} /></div>
+          <p class="s-step-label">Before</p>
+        </li>
+        <li>
+          <div class="s-step-pic s-shape--pebble"><Pic src={story.plan!} alt={`${story.title}: Sophia’s scaled design plan`} /></div>
+          <p class="s-step-label">The plan</p>
+        </li>
+        <li>
+          <div class="s-step-pic s-shape--pebble"><Pic src={story.after!} alt={story.alt} /></div>
+          <p class="s-step-label">The garden</p>
+        </li>
+      </ol>
+    </article>
+
+    <ul class="s-projects" role="list">
+      {others.map((p, i) => (
+        <li class="s-project" style={`--n:${i}`}>
+          <div class={`s-project-pic s-shape--${['leaf', 'bloom', 'leaf-r'][i % 3]}`}>
+            <Pic src={p.image} alt={p.alt} sizes="(min-width: 56em) 380px, 88vw" />
+          </div>
+          <h3 class="s-h3">{p.title}</h3>
+          <p class="s-meta">{p.place}, {p.county}</p>
+          <ul class="s-tags s-tags--sm" role="list">{p.tags.map((t) => <li>{t}</li>)}</ul>
+        </li>
+      ))}
+    </ul>
+
+    <div class="s-index">
+      <h3 class="s-h3">More gardens across the North East</h3>
+      <ul class="s-index-list" role="list">
+        {rest.map((p) => (
+          <li><span class="s-index-title">{p.title}</span> <span class="s-index-place">{p.place}</span></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- autumn: services -->
+  <section class="s-services s-band cv-auto" id="services" data-season="autumn" aria-labelledby="services-h">
+    <h2 class="s-display s-grow" id="services-h">
+      <span class="s-line">Two ways</span>
+      <span class="s-line">to begin</span>
+    </h2>
+    <div class="s-services-grid">
+      <article class="s-service s-service--full" aria-labelledby="svc-1">
+        <h3 class="s-h2" id="svc-1">{concept.title}</h3>
+        <p class="s-service-short">{concept.short}</p>
+        <p>{concept.body}</p>
+        <a class="s-pill s-pill--invert" href="/seasons/process/">See all 9 stages <Icon name="arrow" size={20} /></a>
+      </article>
+      <article class="s-service s-service--line" id="consultancy" aria-labelledby="svc-2">
+        <h3 class="s-h2" id="svc-2">{consultancy.title}</h3>
+        <p class="s-service-short">{consultancy.short}</p>
+        <p>{consultancy.body}</p>
+        <ol class="s-mini-steps" role="list">
+          {consultancyStages.map((s) => (
+            <li><span class="s-mini-n">{s.n}</span><span><strong>{s.title}.</strong> {s.body}</span></li>
+          ))}
+        </ol>
+        <a class="s-pill" href="#contact">Ask about consultancy <Icon name="arrow" size={20} /></a>
+      </article>
+    </div>
+    <p class="s-pricing">{pricingNote}</p>
+  </section>
+
+  <!-- autumn: proof -->
+  <section class="s-proof s-band cv-auto" id="proof" data-season="autumn" aria-labelledby="proof-h">
+    <h2 class="visually-hidden" id="proof-h">Rated and recognised</h2>
+    <div class="s-rating">
+      <p class="s-rating-big s-grow" aria-hidden="true"><span class="s-line">{overall}</span></p>
+      <p class="s-rating-text"><strong>Rated {overall} out of 5 on {business.rating.source}</strong>, from {business.rating.count} reviews.</p>
+      <dl class="s-rating-table">
+        <div><dt>Work quality</dt><dd>{business.rating.workQuality.toFixed(1)}</dd></div>
+        <div><dt>Communication</dt><dd>{business.rating.communication.toFixed(1)}</dd></div>
+        <div><dt>Value</dt><dd>{valueScore.toFixed(1)}</dd></div>
+      </dl>
+    </div>
+    <ul class="s-accolades" role="list">
+      <li class="s-accolade">
+        <div class="s-accolade-pic s-accolade-pic--badge"><Pic src={shortlist.image!} alt="Pro-Landscaper Business Awards 2025 shortlist badge" widths={[300]} sizes="140px" /></div>
+        <div><h3 class="s-h3">{shortlist.title}</h3><p>{shortlist.detail}</p></div>
+      </li>
+      <li class="s-accolade">
+        <div class="s-accolade-pic s-shape--pebble"><Pic src={tv.image!} alt="Sophia’s Wylam garden, as featured on Love Your Garden" sizes="220px" /></div>
+        <div><h3 class="s-h3">{tv.title}</h3><p>{tv.detail}</p></div>
+      </li>
+      <li class="s-accolade">
+        <div class="s-accolade-pic s-accolade-pic--mark"><Icon name="star" size={56} /></div>
+        <div><h3 class="s-h3">{silver.title}</h3><p>{silver.detail}</p></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- autumn into winter: voices -->
+  <section class="s-voices s-band cv-auto" id="reviews" data-season="autumn" aria-labelledby="voices-h">
+    <h2 class="visually-hidden" id="voices-h">What clients say</h2>
+    <figure class="s-lead-quote">
+      <blockquote><p>“{lead.quote}”</p></blockquote>
+      <figcaption>{lead.name}, {lead.place}{lead.source && <span> · {lead.source}</span>}</figcaption>
+    </figure>
+    <ul class="s-quotes" role="list">
+      {quotes.map((q) => (
+        <li>
+          <figure class="s-quote">
+            <blockquote><p>“{q.quote}”</p></blockquote>
+            <figcaption>{q.name}{q.place && `, ${q.place}`}{q.source && <span> · {q.source}</span>}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- winter: areas -->
+  <section class="s-areas s-band cv-auto" id="areas" data-season="winter" aria-labelledby="areas-h">
+    <h2 class="s-display s-grow" id="areas-h">
+      <span class="s-line">Across the</span>
+      <span class="s-line">North East</span>
+    </h2>
+    <ul class="s-counties" role="list">
+      {locations.map((l, i) => (
+        <li class="s-county">
+          <div class={`s-county-pic s-shape--${['bloom', 'leaf', 'leaf-r'][i]}`}><Pic src={l.image} alt={`A garden by Sophia in ${l.name}`} sizes="(min-width: 56em) 360px, 88vw" /></div>
+          <h3 class="s-h2">{l.name}</h3>
+          <p>{l.body}</p>
+        </li>
+      ))}
+    </ul>
+    <h3 class="s-h3 s-towns-h">Towns and cities I work in</h3>
+    <ul class="s-towns" role="list">
+      {areasServed.map((a) => <li>{a}</li>)}
+    </ul>
+  </section>
+
+  <!-- winter: about -->
+  <section class="s-about s-band cv-auto" id="about" data-season="winter" aria-labelledby="about-h">
+    <div class="s-about-pic s-shape--leaf">
+      <Pic src={sophia.image} alt={sophia.alt} widths={[400]} sizes="(min-width: 56em) 400px, 80vw" />
+    </div>
+    <div class="s-about-text">
+      <h2 class="s-h2" id="about-h">{business.designer}</h2>
+      <p class="s-about-lede">{about.lede}</p>
+      <p>{about.story}</p>
+      <ul class="s-creds" role="list">
+        {credentials.map((c) => <li><strong>{c.title}</strong> <span>{c.detail}</span></li>)}
+      </ul>
+      <p class="s-about-closer">{about.closer}</p>
+      <a class="s-pill" href="#contact">Talk to Sophia <Icon name="arrow" size={20} /></a>
+    </div>
+  </section>
+
+  <Contact />
+</SeasonsLayout>

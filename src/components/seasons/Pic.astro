@@ -1,0 +1,29 @@
+---
+/**
+ * Picture wrapper: AVIF/WebP, lazy by default, never rendered wider than the
+ * source allows (portfolio/process/location images are ~450px and watermarked).
+ */
+import { Picture } from 'astro:assets';
+import { image } from '../../content/site';
+interface Props {
+  src: string; alt: string; class?: string; sizes?: string; widths?: number[];
+  eager?: boolean; pictureClass?: string;
+}
+const { src, alt, class: cls, sizes, widths, eager = false, pictureClass } = Astro.props;
+const meta = image(src);
+const w = (widths ?? [Math.min(meta.width, 450)]).filter((n) => n <= meta.width);
+const finalWidths = w.length ? w : [meta.width];
+const maxW = Math.max(...finalWidths);
+---
+<Picture
+  src={meta}
+  alt={alt}
+  formats={['avif', 'webp']}
+  widths={finalWidths}
+  sizes={sizes ?? `(min-width: 40em) ${maxW}px, 92vw`}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  fetchpriority={eager ? 'high' : undefined}
+  class={cls}
+  pictureAttributes={{ class: pictureClass, style: `--pic-max:${maxW}px` }}
+/>

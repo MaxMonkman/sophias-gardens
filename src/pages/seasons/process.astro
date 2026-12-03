@@ -1,0 +1,79 @@
+---
+import SeasonsLayout from '../../layouts/SeasonsLayout.astro';
+import Pic from '../../components/seasons/Pic.astro';
+import Icon from '../../components/seasons/Icon.astro';
+import Contact from '../../components/seasons/Contact.astro';
+import { processStages, services, consultancyStages, pricingNote } from '../../content/site';
+
+const [concept, consultancy] = services;
+// the plant's year: two stages of spring, three of summer, two of autumn, two of winter
+const seasonOf = (n: number) => (n <= 2 ? 'spring' : n <= 5 ? 'summer' : n <= 7 ? 'autumn' : 'winter');
+const shapes = ['leaf', 'pebble', 'bloom', 'leaf-r'];
+const scope = processStages.map((s) => `--st${s.n}`).join(', ');
+---
+<SeasonsLayout
+  title="The 9-stage garden design process: Sophia's Gardens"
+  description={concept.body}
+  current="process"
+>
+  <section class="s-phero" data-season="spring" aria-labelledby="p-h">
+    <h1 class="s-hero-h s-phero-h" id="p-h">
+      <span class="s-line">From new buds</span>
+      <span class="s-line">to “It’s all</span>
+      <span class="s-line">yours now!”</span>
+    </h1>
+    <div class="s-phero-foot">
+      <p class="s-lede">{concept.body}</p>
+      <p class="s-phero-note">{pricingNote}</p>
+      <div class="s-actions">
+        <a class="s-pill" href="#stage-1">Begin at stage 1 <Icon name="arrow-down" size={20} /></a>
+        <a class="s-call" href="#consultancy-alt"><Icon name="leaf" size={20} /> <span>Or try consultancy</span></a>
+      </div>
+    </div>
+  </section>
+
+  <div class="s-life" style={`timeline-scope: ${scope}`}>
+    <nav class="s-life-index" aria-label="The 9 stages">
+      <ol role="list">
+        {processStages.map((s) => (
+          <li><a href={`#stage-${s.n}`} style={`--tl: --st${s.n}`}><span class="s-life-n">{s.n}</span><span>{s.title}</span></a></li>
+        ))}
+      </ol>
+    </nav>
+
+    <ol class="s-life-stages" role="list">
+      {processStages.map((s, i) => (
+        <li class="s-stage" id={`stage-${s.n}`} data-season={seasonOf(s.n)} style={`view-timeline-name: --st${s.n}`} aria-labelledby={`stage-${s.n}-h`}>
+          <div class="s-stage-head">
+            <p class="s-stage-n s-grow" aria-hidden="true"><span class="s-line">{s.n}</span></p>
+            <h2 class="s-stage-h" id={`stage-${s.n}-h`}><span class="visually-hidden">Stage {s.n}: </span>{s.title}</h2>
+            <p class="s-stage-summary">{s.summary}</p>
+          </div>
+          <div class="s-stage-body">
+            <div class={`s-stage-pic s-shape--${shapes[i % 4]}`}>
+              <Pic src={s.image} alt={s.alt} widths={[400]} sizes="(min-width: 56em) 340px, 80vw" />
+            </div>
+            <div class="s-stage-text">
+              {s.body.map((para) => <p>{para}</p>)}
+            </div>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <section class="s-alt s-band cv-auto" id="consultancy-alt" data-season="winter" aria-labelledby="alt-h">
+    <div class="s-alt-card">
+      <h2 class="s-h2" id="alt-h">{consultancy.title}: {consultancy.short.toLowerCase()}</h2>
+      <p>{consultancy.body}</p>
+      <ol class="s-mini-steps" role="list">
+        {consultancyStages.map((c) => (
+          <li><span class="s-mini-n">{c.n}</span><span><strong>{c.title}.</strong> {c.body}</span></li>
+        ))}
+      </ol>
+      <a class="s-pill s-pill--invert" href="/seasons/#consultancy">More about consultancy <Icon name="arrow" size={20} /></a>
+    </div>
+  </section>
+
+  <Contact />
+</SeasonsLayout>
