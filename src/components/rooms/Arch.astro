@@ -1,0 +1,37 @@
+---
+/**
+ * A round-topped opening holding a photograph: the only container shape in this world.
+ * Small portfolio/process images (about 450 px, watermarked) are never shown wider than ~450 CSS px.
+ */
+import { Picture } from 'astro:assets';
+import { image } from '../../content/site';
+
+interface Props {
+  src: string;
+  alt: string;
+  /** largest CSS width the arch is ever shown at */
+  max?: number;
+  ratio?: string;
+  eager?: boolean;
+  vt?: string;
+  class?: string;
+  focus?: string;
+}
+const { src, alt, max = 440, ratio = '10 / 11', eager = false, vt, class: cls, focus = '50% 50%' } = Astro.props;
+const meta = image(src);
+const widths = [...new Set([Math.min(meta.width, Math.round(max * 0.66)), Math.min(meta.width, max), meta.width <= max * 2 ? meta.width : max * 2])].sort((a, b) => a - b);
+const style = [`--arch-max:${max}px`, `aspect-ratio:${ratio}`, vt && `view-transition-name:${vt}`].filter(Boolean).join(';');
+---
+<div class:list={['arch', cls]} style={style}>
+  <Picture
+    src={meta}
+    alt={alt}
+    formats={['avif', 'webp']}
+    widths={widths}
+    sizes={`min(${max}px, 92vw)`}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    style={`object-position:${focus}`}
+  />
+</div>

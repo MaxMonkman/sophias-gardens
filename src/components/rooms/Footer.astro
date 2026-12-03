@@ -1,0 +1,36 @@
+---
+import { business } from '../../content/site';
+const a = business.address;
+---
+<footer class="rm-foot">
+  <div class="rf-inner">
+    <div class="rf-brand">
+      <p class="rf-name">{business.name}</p>
+      <p class="rf-strap">{business.strapline}</p>
+    </div>
+    <div class="rf-col">
+      <h2 class="rf-h">Call or write</h2>
+      <p><a class="rf-big" href={business.phoneHref}>{business.phone}</a></p>
+      <p><a href={`mailto:${business.email}`}>{business.email}</a></p>
+    </div>
+    <div class="rf-col">
+      <h2 class="rf-h">The studio</h2>
+      <address>{a.line1}<br />{a.locality}, {a.region}<br />{a.postcode}</address>
+    </div>
+    <div class="rf-col">
+      <h2 class="rf-h">Elsewhere</h2>
+      <ul class="rf-socials" role="list">
+        {business.socials.map((s) => (
+          <li><a href={s.href} rel="me noopener" target="_blank">{s.label}<span class="visually-hidden"> (opens in a new tab)</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+  <div class="rf-base">
+    <a class="rf-up" href="#main">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+      Back to the gate
+    </a>
+    <p>Garden design across Tyne &amp; Wear, Northumberland and County Durham</p>
+  </div>
+</footer>

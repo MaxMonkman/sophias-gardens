@@ -1,0 +1,260 @@
+---
+import { Picture } from 'astro:assets';
+import RoomsLayout from '../../layouts/RoomsLayout.astro';
+import Threshold from '../../components/rooms/Threshold.astro';
+import Arch from '../../components/rooms/Arch.astro';
+import GateContact from '../../components/rooms/GateContact.astro';
+import Icon from '../../components/rooms/Icon.astro';
+import {
+  image, business, pillars, reasons, heroImages, projects, services, pricingNote,
+  processStages, consultancyStages, testimonials, accolades, locations, areasServed, about,
+} from '../../content/site';
+
+const hero = (src: string) => heroImages.find((h) => h.src === src)!;
+const gateImg = hero('hero/darras-hall-gate.jpg');
+const crr = projects.find((p) => p.slug === 'contemporary-rural-retreat')!;
+const orchard = ['artistic-accessible-japanese', 'traditional-stone-parterre', 'natural-scandi-haven', 'large-estate-renovation', 'heart-and-teardrop', 'water-woodland-wildlife']
+  .map((s) => projects.find((p) => p.slug === s)!);
+const concept = services.find((s) => s.slug === 'concept-to-completion')!;
+const consult = services.find((s) => s.slug === 'consultancy')!;
+const aftercare = services.find((s) => s.slug === 'aftercare')!;
+const consultQuote = testimonials.find((t) => t.service === 'consultancy')!;
+const benchLead = testimonials[0];
+const benchMore = [testimonials[3], testimonials[1], testimonials[6], testimonials[4], testimonials[2], testimonials[5]];
+const r = business.rating;
+// site.ts declares `rating.value` twice (overall 4.9, then value-for-money 4.7), so the
+// object keeps 4.7. The overall Houzz score (4.9, per PRODUCT.md) is restated here.
+const overall = 4.9;
+const valueForMoney = r.value;
+const credit = (t: { name: string; place?: string; source?: string }) => [t.name, t.place, t.source].filter(Boolean).join(', ');
+---
+<RoomsLayout here="gate">
+
+  <!-- THE GATE -->
+  <section class="room room--yew gate" id="gate" aria-labelledby="gate-h">
+    <div class="gate-grid">
+      <div class="gate-arch-wrap">
+        <div class="arch gate-arch">
+          <Picture
+            src={image(gateImg.src)}
+            alt={gateImg.alt}
+            formats={['avif', 'webp']}
+            widths={[360, 540, 720, 1080]}
+            sizes="(min-width: 900px) min(36vw, 540px), 78vw"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            style="object-position:46% 50%"
+          />
+        </div>
+        <p class="gate-place">{gateImg.place}</p>
+      </div>
+      <div class="gate-copy">
+        <h1 id="gate-h" class="gate-h">{business.promise}</h1>
+        <p class="gate-lede">{business.summary}</p>
+        <div class="gate-actions">
+          <a class="btn btn--lime" href="#contact">Arrange a consultation</a>
+          <a class="btn-text" href="#terrace">Step inside <Icon name="down" /></a>
+        </div>
+        <ul class="gate-proof" role="list">
+          <li>Rated {overall} on {r.source}</li>
+          <li>Shortlisted, Pro-Landscaper Business Awards 2025</li>
+          <li>Featured on ITV’s Love Your Garden</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE TERRACE -->
+  <Threshold src="hero/weardale-parterre.jpg" alt={hero('hero/weardale-parterre.jpg').alt} name="The terrace" place="Weardale" widths={[640, 960, 1280, 1800, 2400]} />
+  <section class="room room--lichen terrace" id="terrace" aria-labelledby="terrace-h">
+    <h2 id="terrace-h" class="visually-hidden">Beautiful, practical and personal</h2>
+    <ol class="steps" role="list">
+      {pillars.map((p, i) => (
+        <li class="step" style={`--n:${i}`}>
+          <h3 class="step-word">{p.title}</h3>
+          <p class="step-body">{p.body}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="reasons">
+      <h2 class="reasons-h">Why Sophia’s Gardens</h2>
+      {reasons.map((x, i) => (
+        <article class:list={['reason', `reason--${i + 1}`]}>
+          <Arch src={x.image} alt={x.alt} max={i === 1 ? 360 : 300} ratio={i === 1 ? '6 / 5' : '4 / 5'} />
+          <div class="reason-text">
+            <h3 class="reason-h">{x.title}</h3>
+            <p>{x.body}</p>
+            {x.styles && (
+              <ul class="styles" role="list" aria-label="Garden styles">
+                {x.styles.map((s) => <li>{s}</li>)}
+              </ul>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- THE ORCHARD -->
+  <Threshold src="hero/north-shields-kitchen.jpg" alt={hero('hero/north-shields-kitchen.jpg').alt} name="The orchard" place="North Shields" align="end" />
+  <section class="room room--yew orchard" id="work" aria-labelledby="work-h">
+    <div class="orchard-grid">
+      <div class="orchard-lead">
+        <h2 id="work-h" class="orchard-h">Selected work</h2>
+        <a class="crr" href={`/rooms/work/${crr.slug}/`}>
+          <Arch src={crr.image} alt={crr.alt} max={420} ratio="1 / 1" vt="crr-arch" class="crr-arch" />
+          <span class="crr-text">
+            <span class="crr-title">{crr.title}</span>
+            <span class="crr-place">{crr.place}, {crr.county}</span>
+            <span class="crr-go">Before, the plan, then the garden <Icon name="arrow" /></span>
+          </span>
+        </a>
+      </div>
+      <ul class="trees" role="list">
+        {orchard.map((p) => (
+          <li class="tree">
+            <Arch src={p.image} alt={p.alt} max={240} ratio="4 / 5" />
+            <p class="tree-title">{p.title}</p>
+            <p class="tree-place">{p.place}, {p.county}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- THE POTTING SHED -->
+  <section class="room room--lichen shed cv-auto" id="process" aria-labelledby="process-h">
+    <div class="shed-grid">
+      <div class="shed-side">
+        <h2 id="process-h" class="shed-h">{concept.title}</h2>
+        <p class="shed-lede">{concept.body}</p>
+        <p class="shed-price">{pricingNote}</p>
+        <Arch class="shed-arch" src="process/stage4.jpg" alt={processStages[3].alt} max={300} ratio="3 / 4" />
+      </div>
+      <ol class="tray" role="list" aria-label="The nine stages">
+        {processStages.map((s) => (
+          <li class="cell">
+            <span class="cell-n" aria-hidden="true">{s.n}</span>
+            <h3 class="cell-h"><span class="visually-hidden">Stage {s.n}: </span>{s.title}</h3>
+            <p>{s.summary}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="frames" id="consultancy" aria-labelledby="consult-h">
+      <div class="frames-head">
+        <h2 id="consult-h" class="frames-h">{consult.title}</h2>
+        <p class="frames-short">{consult.short}</p>
+        <p class="frames-body">{consult.body}</p>
+      </div>
+      <ol class="frames-steps" role="list">
+        {consultancyStages.map((s) => (
+          <li>
+            <span class="fs-n" aria-hidden="true">{s.n}</span>
+            <h3 class="fs-h">{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
+      <figure class="frames-fig">
+        <Arch src="process/consultancy-plans.jpg" alt="A finished, scaled consultancy plan" max={340} ratio="5 / 6" />
+        <blockquote class="frames-quote">
+          <p>{consultQuote.quote}</p>
+          <footer>{credit(consultQuote)}</footer>
+        </blockquote>
+      </figure>
+      <p class="frames-after"><strong>{aftercare.title}.</strong> {aftercare.body}</p>
+    </div>
+  </section>
+
+  <!-- THE BENCH -->
+  <Threshold src="hero/spennymoor-pergola.jpg" alt={hero('hero/spennymoor-pergola.jpg').alt} name="The bench" place="Spennymoor" align="center" />
+  <section class="room room--lichen bench cv-auto" id="bench" aria-labelledby="bench-h">
+    <h2 id="bench-h" class="visually-hidden">What clients say</h2>
+    <figure class="bench-lead">
+      <blockquote><p>{benchLead.quote}</p></blockquote>
+      <figcaption>{credit(benchLead)}</figcaption>
+    </figure>
+    <div class="bench-rating">
+      <p class="br-score"><span class="br-num">{overall}</span><span class="br-of">out of 5 from {r.count} reviews on {r.source}</span></p>
+      <dl class="br-parts">
+        <div><dt>Work quality</dt><dd>{r.workQuality.toFixed(1)}</dd></div>
+        <div><dt>Communication</dt><dd>{r.communication.toFixed(1)}</dd></div>
+        <div><dt>Value</dt><dd>{valueForMoney.toFixed(1)}</dd></div>
+      </dl>
+    </div>
+    <ul class="bench-quotes" role="list">
+      {benchMore.map((t) => (
+        <li>
+          <blockquote><p>{t.quote}</p></blockquote>
+          <p class="bq-who">{credit(t)}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- THE GLASSHOUSE -->
+  <section class="room room--yew glasshouse cv-auto" id="glasshouse" aria-labelledby="glass-h">
+    <div class="glass">
+      <h2 id="glass-h" class="glass-h">Awards and credentials</h2>
+      <ul class="panes" role="list">
+        {accolades.map((a) => (
+          <li class="pane">
+            <p class="pane-title">{a.title}</p>
+            <p class="pane-detail">{a.detail}</p>
+          </li>
+        ))}
+      </ul>
+      <div class="glass-badges">
+        <div class="badge">
+          <Picture src={image('brand/pro-landscaper-shortlist.jpg')} alt="Pro-Landscaper Business Awards 2025: shortlisted, Garden Design Company" formats={['avif', 'webp']} widths={[160, 300]} sizes="160px" loading="lazy" decoding="async" />
+        </div>
+        <Arch src="locations/love-your-garden-wylam-northumberland.jpg" alt="Sophia’s Wylam garden, as featured on ITV’s Love Your Garden" max={260} ratio="4 / 5" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT SOPHIA (in the glasshouse) -->
+  <section class="room room--lichen about cv-auto" id="about" aria-labelledby="about-h">
+    <div class="about-grid">
+      <div class="about-side">
+        <Arch src="process/stage3.jpg" alt={processStages[2].alt} max={340} ratio="3 / 4" />
+        <p class="about-years">{business.experienceYears}+ years designing gardens</p>
+      </div>
+      <div class="about-main">
+        <h2 id="about-h" class="about-h">{business.designer}</h2>
+        <p class="about-lede">{about.lede}</p>
+        <div class="about-body">{about.body.map((p) => <p>{p}</p>)}</div>
+        <p class="about-story">{about.story}</p>
+        <ol class="path" role="list" aria-label="Sophia’s own gardens, over the years">
+          {about.journey.map((j) => <li>{j}</li>)}
+        </ol>
+        <p class="about-closer">{about.closer}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE BOUNDARY -->
+  <Threshold src="hero/hexham-cars.jpg" alt={hero('hero/hexham-cars.jpg').alt} name="The boundary" place="Hexham" />
+  <section class="room room--yew boundary cv-auto" id="areas" aria-labelledby="areas-h">
+    <h2 id="areas-h" class="boundary-h">Tyne &amp; Wear, Northumberland and County Durham</h2>
+    <div class="counties">
+      {locations.map((l) => (
+        <article class="county">
+          <Arch src={l.image} alt={`A garden by Sophia in ${l.name}`} max={220} ratio="1 / 1" />
+          <h3 class="county-h">{l.name}</h3>
+          <p>{l.body}</p>
+        </article>
+      ))}
+    </div>
+    <ul class="hedge" role="list" aria-label="Towns and cities served">
+      {areasServed.map((a) => <li>{a}</li>)}
+    </ul>
+  </section>
+
+  <!-- BACK TO THE GATE -->
+  <GateContact />
+</RoomsLayout>

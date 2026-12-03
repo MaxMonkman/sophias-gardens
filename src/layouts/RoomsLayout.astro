@@ -1,0 +1,41 @@
+---
+import Head from '../components/Head.astro';
+import GardenMap from '../components/rooms/GardenMap.astro';
+import Footer from '../components/rooms/Footer.astro';
+import { business } from '../content/site';
+import '../styles/base.css';
+import '../styles/rooms.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** which room of the map this page lives in (shows a "you are here" pin) */
+  here?: string;
+}
+const { title, description, here = 'gate' } = Astro.props;
+const fonts = ['/fonts/gloock.woff2', '/fonts/schibsted.woff2'];
+---
+<html lang="en-GB" class="rooms">
+  <head>
+    <Head title={title} description={description} fonts={fonts} themeColor="#1E3A2C" />
+  </head>
+  <body data-here={here}>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="rm-top">
+      <a class="rm-wordmark" href="/rooms/" aria-label={`${business.name}, home`}>
+        <svg class="rm-mark" viewBox="0 0 32 40" aria-hidden="true" focusable="false">
+          <path d="M3 39V17a13 13 0 0 1 26 0v22" />
+          <path d="M9 39V18.5a7 7 0 0 1 14 0V39" />
+          <path d="M16 39V27" />
+        </svg>
+        <span>{business.name}</span>
+      </a>
+      <a class="rm-top-phone" href={business.phoneHref}>{business.phone}</a>
+    </header>
+    <GardenMap here={here} />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

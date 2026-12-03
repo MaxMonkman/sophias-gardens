@@ -1,0 +1,22 @@
+---
+/** Back to the gate: the enquiry room, shared by every Rooms page. */
+import ContactForm from '../ContactForm.astro';
+import Arch from './Arch.astro';
+import { business, contact } from '../../content/site';
+---
+<section class="room room--yew gate-contact cv-auto" id="contact" aria-labelledby="contact-h">
+  <div class="gc-inner">
+    <div class="gc-intro">
+      <h2 id="contact-h" class="gc-h">{contact.heading}</h2>
+      <p class="gc-lede">{contact.intro}</p>
+      <dl class="gc-direct">
+        <div><dt>Phone</dt><dd><a href={business.phoneHref}>{business.phone}</a></dd></div>
+        <div><dt>Email</dt><dd><a href={`mailto:${business.email}`}>{business.email}</a></dd></div>
+      </dl>
+      <Arch class="gc-arch" src="hero/darras-hall-gate.jpg" alt="The bamboo and cast-iron gate at Darras Hall, standing open" max={300} ratio="3 / 4" focus="46% 60%" />
+    </div>
+    <div class="gc-form">
+      <ContactForm submitLabel="Send to Sophia" />
+    </div>
+  </div>
+</section>
