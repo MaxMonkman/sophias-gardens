@@ -30,6 +30,24 @@ const directions = [
     links: [['Home page', '/rooms/'], ['A project page', '/rooms/work/contemporary-rural-retreat/']],
   },
 ];
+
+const rateLabels = ['Not for me', '', '', '', 'Love it'];
+const keepGroups = [
+  ['Seasons', ['The colours changing through the seasons as you scroll', 'The big, bold headings', 'The menu that blooms open', 'The large 4.9 rating section', 'The step-by-step process page']],
+  ['The Drawing Set', ['The garden plan drawing itself', 'The drawing title block used as the menu', 'The before / plan / after slider', 'Filtering the portfolio by area and style']],
+  ['Garden Rooms', ['Photos opening up through arches as you scroll', 'The garden map menu', 'A project photo growing into its own page', 'The dark green and lilac colours']],
+];
+const favourites = ['Seasons', 'The Drawing Set', 'Garden Rooms', 'None of them yet', 'I like bits of all of them'];
+const helpOptions = [
+  'I have full-size original photos without the watermark',
+  'I can write a few sentences about each project',
+  'I’m happy to show a ‘from £’ price for consultancy',
+  'I’d like a new portrait photo on the About section',
+  'Keep the full list of training courses',
+  'Keep separate pages for each county',
+];
+const addresses = ['sophiasgardens.co.uk', 'sophias-gardens.co.uk', 'Both / not sure'];
+const devices = ['Phone', 'Tablet', 'Laptop / computer'];
 ---
 <html lang="en-GB">
 <head><Head title="Sophia's Gardens: three design directions" description="Three design directions for the Sophia's Gardens website, side by side." /></head>
@@ -38,6 +56,7 @@ const directions = [
   <header>
     <h1>Sophia’s Gardens: three design directions</h1>
     <p class="note">Best viewed in a current Chrome or Edge; Safari and Firefox show static fallbacks. The contact form is disabled in this preview.</p>
+    <p class="tell"><a href="#feedback">Tell Max what you think ↓</a></p>
   </header>
   <div class="grid">
     {directions.map((d) => (
@@ -52,7 +71,197 @@ const directions = [
       </section>
     ))}
   </div>
+  <section id="feedback" class="feedback">
+    <h2>What do you think?</h2>
+    <p class="intro">There are no wrong answers, and you can skip anything. Your answers save as you go.</p>
+    <form id="fb-form" novalidate autocomplete="off">
+      <div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="_honey" tabindex="-1" autocomplete="off" /></label></div>
+
+      <fieldset data-q="Which direction do you like most?">
+        <legend>Which direction do you like most?</legend>
+        {favourites.map((o) => <label class="opt"><input type="radio" name="favourite" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+
+      <fieldset class="feel">
+        <legend>How do you feel about each one?</legend>
+        {directions.map((d, i) => (
+          <fieldset class="sub">
+            <legend>{d.name}</legend>
+            <div class="rate" role="radiogroup" data-q={`How do you feel about each one? ${d.name}: rating (1 = Not for me, 5 = Love it)`}>
+              {[1, 2, 3, 4, 5].map((n) => (
+                <label class="rbtn"><input type="radio" name={`rate${i}`} value={`${n} out of 5`} /><span><b>{n}</b><i class="sr">{rateLabels[n - 1] ? ` ${rateLabels[n - 1]}` : ''}</i></span></label>
+              ))}
+            </div>
+            <div class="ends" aria-hidden="true"><span>1 Not for me</span><span>5 Love it</span></div>
+            <label class="line">What stands out, good or bad?
+              <input type="text" name={`note${i}`} data-q={`How do you feel about each one? ${d.name}: What stands out, good or bad?`} />
+            </label>
+          </fieldset>
+        ))}
+      </fieldset>
+
+      <fieldset>
+        <legend>Which parts would you keep?</legend>
+        {keepGroups.map(([g, items], gi) => (
+          <fieldset class="sub" data-q={`Which parts would you keep? ${g}`}>
+            <legend>{g}</legend>
+            {items.map((o) => <label class="opt"><input type="checkbox" name={`keep${gi}`} value={o} /> <span>{o}</span></label>)}
+          </fieldset>
+        ))}
+      </fieldset>
+
+      <div class="field">
+        <label for="q4"><span class="legendlike">Would you rather try something completely different?</span></label>
+        <p class="hint" id="q4h">Describe it, or paste links to websites you love (any kind, not just garden designers).</p>
+        <textarea id="q4" name="different" rows="4" aria-describedby="q4h" data-q="Would you rather try something completely different?"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="q5"><span class="legendlike">Words or feelings the website should give people</span></label>
+        <input id="q5" type="text" name="words" placeholder="e.g. calm, trustworthy, joyful, expert" data-q="Words or feelings the website should give people" />
+      </div>
+
+      <fieldset data-q="Content: Which of these could you help with?">
+        <legend>Content</legend>
+        <p class="hint">Which of these could you help with?</p>
+        {helpOptions.map((o) => <label class="opt"><input type="checkbox" name="content" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+
+      <div class="field">
+        <label for="q7"><span class="legendlike">Anything in the text that’s wrong, out of date, or missing?</span></label>
+        <textarea id="q7" name="text" rows="4" data-q="Anything in the text that's wrong, out of date, or missing?"></textarea>
+      </div>
+
+      <fieldset data-q="Which is your website address?">
+        <legend>Which is your website address?</legend>
+        {addresses.map((o) => <label class="opt"><input type="radio" name="address" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+
+      <fieldset data-q="What did you view it on?">
+        <legend>What did you view it on?</legend>
+        {devices.map((o) => <label class="opt"><input type="checkbox" name="device" value={o} /> <span>{o}</span></label>)}
+      </fieldset>
+
+      <div class="field">
+        <label for="q10"><span class="legendlike">Anything else for Max?</span></label>
+        <textarea id="q10" name="else" rows="4" data-q="Anything else for Max?"></textarea>
+      </div>
+
+      <div id="fb-actions" class="actions">
+        <p id="fb-error" class="err" role="alert" hidden>That didn’t send. Please download your answers and email them to Max (maxmonkman@gmail.com).</p>
+        <div class="btns">
+          <button type="submit" id="fb-send" class="primary">Send to Max</button>
+          <button type="button" id="fb-dl" class="secondary">Download my answers</button>
+        </div>
+        <p class="small"><a href="mailto:maxmonkman@gmail.com?subject=Website%20feedback">Or email Max directly</a> · <a href="#" id="fb-clear">Clear form</a></p>
+      </div>
+      <p id="fb-done" class="done" role="status" tabindex="-1" hidden>Sent! Thank you. Max will be in touch.</p>
+    </form>
+  </section>
 </main>
+<script>
+  const form = document.getElementById('fb-form') as HTMLFormElement;
+  const KEY = 'sophias-gardens-feedback-draft';
+  const ENDPOINT = 'https://formsubmit.co/ajax/maxmonkman@gmail.com';
+  const sendBtn = document.getElementById('fb-send') as HTMLButtonElement;
+  const dlBtn = document.getElementById('fb-dl') as HTMLButtonElement;
+  const errEl = document.getElementById('fb-error') as HTMLElement;
+  const doneEl = document.getElementById('fb-done') as HTMLElement;
+  const actions = document.getElementById('fb-actions') as HTMLElement;
+
+  const inputs = () => Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')).filter((el) => el.name !== '_honey');
+
+  function saveDraft() {
+    try {
+      const d: Record<string, string | string[]> = {};
+      for (const el of inputs()) {
+        if (el instanceof HTMLInputElement && (el.type === 'radio' || el.type === 'checkbox')) {
+          if (el.checked) { if (el.type === 'radio') d[el.name] = el.value; else ((d[el.name] ??= []) as string[]).push(el.value); }
+        } else if (el.value) d[el.name] = el.value;
+      }
+      localStorage.setItem(KEY, JSON.stringify(d));
+    } catch {}
+  }
+  function restoreDraft() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      for (const el of inputs()) {
+        const v = d[el.name];
+        if (v === undefined) continue;
+        if (el instanceof HTMLInputElement && el.type === 'radio') el.checked = v === el.value;
+        else if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = Array.isArray(v) && v.includes(el.value);
+        else el.value = String(v);
+      }
+    } catch {}
+  }
+  function clearDraft() { try { localStorage.removeItem(KEY); } catch {} }
+
+  // Returns [question, answer] pairs in page order.
+  function collect(): [string, string][] {
+    const out: [string, string][] = [];
+    form.querySelectorAll<HTMLElement>('[data-q]').forEach((el) => {
+      const q = el.dataset.q as string;
+      let a = '';
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) a = el.value.trim();
+      else {
+        const checked = Array.from(el.querySelectorAll<HTMLInputElement>('input:checked')).map((i) => i.value);
+        a = checked.join(', ');
+      }
+      out.push([q, a]);
+    });
+    return out;
+  }
+
+  form.addEventListener('input', saveDraft);
+  form.addEventListener('change', saveDraft);
+  restoreDraft();
+
+  document.getElementById('fb-clear')!.addEventListener('click', (e) => {
+    e.preventDefault();
+    form.reset();
+    clearDraft();
+    errEl.hidden = true;
+    dlBtn.classList.remove('highlight');
+  });
+
+  dlBtn.addEventListener('click', () => {
+    const text = collect().map(([q, a]) => `${q}\n${a || '-'}`).join('\n\n') + '\n';
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = 'sophias-gardens-feedback.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const honey = (form.elements.namedItem('_honey') as HTMLInputElement | null)?.value;
+    if (honey) return;
+    const payload: Record<string, string> = {};
+    for (const [q, a] of collect()) payload[q] = a;
+    payload._subject = 'Website feedback from Sophia';
+    payload._template = 'table';
+    payload._honey = '';
+    sendBtn.disabled = true; sendBtn.textContent = 'Sending…';
+    errEl.hidden = true; dlBtn.classList.remove('highlight');
+    let ok = false;
+    try {
+      const res = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(payload) });
+      if (res.ok) { const j = await res.json(); ok = j.success === 'true' || j.success === true; }
+    } catch {}
+    if (ok) {
+      actions.hidden = true;
+      doneEl.hidden = false;
+      doneEl.focus();
+    } else {
+      sendBtn.disabled = false; sendBtn.textContent = 'Send to Max';
+      errEl.hidden = false;
+      dlBtn.classList.add('highlight');
+    }
+  });
+</script>
 </body>
 </html>
 <style is:global>
@@ -67,5 +276,46 @@ const directions = [
   .landing .feature { color: #444; }
   .landing ul { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
   .landing a { color: inherit; text-underline-offset: .2em; }
+
+  .landing .tell { margin: -2rem 0 3rem; }
+  .landing .feedback { max-width: 720px; margin: clamp(3rem, 8vw, 6rem) auto 0; padding-top: 2.5rem; border-top: 1px solid #ddd; }
+  .landing .feedback h2 { font-size: 1.75rem; margin-bottom: .75rem; }
+  .landing .feedback .intro { color: #444; margin-bottom: 2rem; }
+  .feedback fieldset { border: 0; padding: 0; margin: 0 0 2.5rem; min-width: 0; }
+  .feedback legend { font-weight: 600; font-size: 1.125rem; line-height: 1.4; padding: 0; margin-bottom: .75rem; }
+  .feedback fieldset.sub { margin: 0 0 1.5rem; padding: 0 0 0 1rem; border-left: 3px solid #e4e4e4; }
+  .feedback fieldset.sub > legend { font-size: 1rem; float: left; width: 100%; margin-bottom: .5rem; }
+  .feedback fieldset.sub > legend + * { clear: both; }
+  .feedback .legendlike { font-weight: 600; font-size: 1.125rem; line-height: 1.4; display: block; margin-bottom: .5rem; }
+  .feedback .field { margin: 0 0 2.5rem; }
+  .landing .feedback .hint { color: #555; margin: 0 0 .75rem; }
+  .feedback .opt { display: flex; align-items: flex-start; gap: .75rem; min-height: 44px; padding: .5rem 0; line-height: 1.4; font-size: 1rem; cursor: pointer; }
+  .feedback .opt input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: #161616; }
+  .feedback input[type=text], .feedback textarea { width: 100%; box-sizing: border-box; min-height: 44px; padding: .65rem .75rem; font: inherit; font-size: 1rem; color: inherit; background: #fff; border: 1.5px solid #767676; border-radius: 6px; }
+  .feedback textarea { resize: vertical; }
+  .feedback .line { display: block; font-size: 1rem; margin-top: .75rem; }
+  .feedback .line input { margin-top: .35rem; }
+  .feedback .rate { display: grid; grid-template-columns: repeat(5, 1fr); gap: .5rem; max-width: 420px; }
+  .feedback .rbtn { position: relative; display: block; }
+  .feedback .rbtn input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .feedback .rbtn span { display: flex; align-items: center; justify-content: center; min-height: 44px; border: 1.5px solid #767676; border-radius: 6px; font-size: 1.0625rem; background: #fff; }
+  .feedback .rbtn input:checked + span { background: #161616; color: #fff; border-color: #161616; }
+  .feedback .rbtn input:focus-visible + span { outline: 3px solid #2457d6; outline-offset: 2px; }
+  .feedback .ends { display: flex; justify-content: space-between; max-width: 420px; font-size: .875rem; color: #555; margin-top: .35rem; }
+  .feedback .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .feedback .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .feedback input:focus-visible, .feedback textarea:focus-visible, .feedback button:focus-visible, .feedback a:focus-visible { outline: 3px solid #2457d6; outline-offset: 2px; }
+  .feedback .btns { display: flex; flex-wrap: wrap; gap: .75rem; }
+  .feedback button { font: inherit; font-size: 1rem; min-height: 48px; padding: .75rem 1.5rem; border-radius: 6px; cursor: pointer; border: 1.5px solid #161616; }
+  .feedback .primary { background: #161616; color: #fff; }
+  .feedback .primary:disabled { opacity: .6; cursor: wait; }
+  .feedback .secondary { background: #fff; color: #161616; }
+  .feedback .secondary.highlight { background: #fff3c4; border-width: 3px; box-shadow: 0 0 0 3px #f2b705; font-weight: 600; }
+  .feedback .err { background: #fdecea; border: 1.5px solid #b3261e; color: #7a1712; padding: .75rem 1rem; border-radius: 6px; margin: 0 0 1rem; line-height: 1.5; }
+  .feedback .small { margin-top: 1.25rem; font-size: 1rem; }
+  .feedback .small a { display: inline-block; padding: .6rem 0; }
+  .feedback .done { font-size: 1.25rem; line-height: 1.5; padding: 1.5rem; background: #eef6ee; border: 1.5px solid #2e7d32; border-radius: 6px; }
+  .feedback [hidden] { display: none !important; }
+  @media (max-width: 600px) { .feedback .primary { width: 100%; } .feedback .secondary { width: 100%; } .feedback .btns { flex-direction: column; } }
   @media (max-width: 800px) { .landing .grid { grid-template-columns: 1fr; gap: 3rem; } }
 </style>
