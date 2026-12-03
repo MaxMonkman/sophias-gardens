@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+.impeccable/review/
+*.log
+.DS_Store
+.env

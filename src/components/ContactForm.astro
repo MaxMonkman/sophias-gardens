@@ -1,0 +1,129 @@
+---
+/**
+ * Design-agnostic contact form. Each direction styles it via its own CSS
+ * (hooks: .cf, .cf-field, .cf-label, .cf-input, .cf-submit, .cf-status, [data-state]).
+ *
+ * Bot protection, layered:
+ *  1. Cloudflare Turnstile (privacy-friendly, usually invisible). Its script is NOT
+ *     loaded with the page: it is injected only when the form nears the viewport or
+ *     gets focus, so it costs nothing on first load.
+ *  2. Honeypot field humans never see.
+ *  3. Time trap: submissions faster than 3s after the form became interactive are dropped.
+ *  4. Server-side: token verification, rate limiting, header-injection-safe mail (api/contact.php).
+ * Works without JS as a normal POST (the server then redirects back with ?sent=1).
+ */
+import { contact, business } from '../content/site';
+interface Props { id?: string; submitLabel?: string; compact?: boolean }
+const { id = 'contact-form', submitLabel = 'Send to Sophia', compact = false } = Astro.props;
+---
+<form
+  class:list={['cf', { 'cf--compact': compact }]}
+  id={id}
+  method="post"
+  action={contact.endpoint}
+  data-contact-form
+  data-sitekey={contact.turnstileSiteKey}
+  data-state="idle"
+  novalidate
+>
+  <div class="cf-grid">
+    <p class="cf-field">
+      <label class="cf-label" for={`${id}-name`}>Your name</label>
+      <input class="cf-input" id={`${id}-name`} name="name" type="text" autocomplete="name" required maxlength="120" />
+    </p>
+    <p class="cf-field">
+      <label class="cf-label" for={`${id}-email`}>Email</label>
+      <input class="cf-input" id={`${id}-email`} name="email" type="email" autocomplete="email" required maxlength="200" />
+    </p>
+    <p class="cf-field">
+      <label class="cf-label" for={`${id}-phone`}>Phone <span class="cf-optional">(optional)</span></label>
+      <input class="cf-input" id={`${id}-phone`} name="phone" type="tel" autocomplete="tel" maxlength="40" />
+    </p>
+    <p class="cf-field">
+      <label class="cf-label" for={`${id}-postcode`}>Garden postcode</label>
+      <input class="cf-input" id={`${id}-postcode`} name="postcode" type="text" autocomplete="postal-code" required maxlength="10" />
+    </p>
+    <p class="cf-field cf-field--wide">
+      <label class="cf-label" for={`${id}-message`}>Tell me about your garden</label>
+      <textarea class="cf-input" id={`${id}-message`} name="message" rows={compact ? 3 : 5} required maxlength="4000"
+        placeholder="Size, what bothers you about it now, and what you’d love it to become"></textarea>
+    </p>
+  </div>
+
+  <!-- honeypot: hidden from people and assistive tech, irresistible to bots -->
+  <div class="cf-hp" aria-hidden="true">
+    <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+  </div>
+  <input type="hidden" name="t" value="" />
+
+  <div class="cf-turnstile" data-turnstile></div>
+
+  <div class="cf-actions">
+    <button class="cf-submit" type="submit"><span>{submitLabel}</span></button>
+    <p class="cf-status" role="status" aria-live="polite" data-status></p>
+  </div>
+  <noscript>
+    <p class="cf-status">Spam protection needs JavaScript. You can also call <a href={business.phoneHref}>{business.phone}</a> or email <a href={`mailto:${business.email}`}>{business.email}</a>.</p>
+  </noscript>
+</form>
+
+<script>
+  const TURNSTILE = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+  let loading: Promise<void> | null = null;
+  const loadTurnstile = () =>
+    (loading ??= new Promise<void>((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = TURNSTILE; s.async = true; s.onload = () => resolve(); s.onerror = reject;
+      document.head.append(s);
+    }));
+
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-contact-form]')) {
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const slot = form.querySelector<HTMLElement>('[data-turnstile]')!;
+    const t = form.querySelector<HTMLInputElement>('input[name="t"]')!;
+    let widget: string | undefined;
+
+    const arm = async () => {
+      if (widget !== undefined) return;
+      t.value = String(Date.now());
+      widget = '';
+      try {
+        await loadTurnstile();
+        // @ts-ignore global from Cloudflare
+        widget = window.turnstile.render(slot, { sitekey: form.dataset.sitekey, appearance: 'interaction-only', theme: 'auto' });
+      } catch { /* server will reject without a token; status explains */ }
+    };
+
+    new IntersectionObserver((entries, io) => {
+      if (entries.some((e) => e.isIntersecting)) { arm(); io.disconnect(); }
+    }, { rootMargin: '600px' }).observe(form);
+    form.addEventListener('focusin', arm, { once: true });
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('sent') === '1') { form.dataset.state = 'sent'; status.textContent = 'Thank you. Your message is on its way to Sophia.'; }
+
+    form.addEventListener('submit', async (ev) => {
+      ev.preventDefault();
+      if (!form.reportValidity()) return;
+      form.dataset.state = 'sending';
+      status.textContent = 'Sending…';
+      try {
+        const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || 'Something went wrong.');
+        form.dataset.state = 'sent';
+        status.textContent = 'Thank you. Your message is on its way to Sophia, and she’ll be in touch soon.';
+        form.reset();
+      } catch (err) {
+        form.dataset.state = 'error';
+        status.textContent = `${(err as Error).message} Please try again, or call 07866 124376.`;
+        // @ts-ignore
+        if (widget && window.turnstile) window.turnstile.reset(widget);
+      }
+    });
+  }
+</script>
+
+<style>
+  .cf-hp { position: absolute !important; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

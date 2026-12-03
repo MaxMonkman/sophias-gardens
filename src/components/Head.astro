@@ -1,0 +1,54 @@
+---
+/**
+ * Shared <head>: SEO, social cards, LocalBusiness JSON-LD, performance hints.
+ * Fonts are passed in by each direction and preloaded (woff2, latin subset, self-hosted).
+ */
+import { business, testimonials } from '../content/site';
+interface Props { title?: string; description?: string; fonts?: string[]; themeColor?: string; ogImage?: string }
+const {
+  title = `${business.name}: garden design in the North East of England`,
+  description = business.summary,
+  fonts = [],
+  themeColor = '#2f4a2a',
+  ogImage,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://www.sophias-gardens.co.uk');
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LandscapeArchitect',
+  name: business.name,
+  description: business.summary,
+  telephone: business.phone,
+  email: business.email,
+  url: 'https://www.sophias-gardens.co.uk/',
+  address: { '@type': 'PostalAddress', streetAddress: business.address.line1, addressLocality: business.address.locality, addressRegion: business.address.region, postalCode: business.address.postcode, addressCountry: 'GB' },
+  geo: { '@type': 'GeoCoordinates', latitude: business.geo.lat, longitude: business.geo.lng },
+  areaServed: ['Tyne and Wear', 'Northumberland', 'County Durham'],
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: business.rating.value, reviewCount: business.rating.count },
+  review: testimonials.filter((t) => t.source).slice(0, 3).map((t) => ({ '@type': 'Review', reviewBody: t.quote, author: { '@type': 'Person', name: t.name } })),
+  sameAs: business.socials.map((s) => s.href),
+};
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="theme-color" content={themeColor} />
+<meta name="color-scheme" content="light" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:site_name" content={business.name} />
+{ogImage && <meta property="og:image" content={new URL(ogImage, canonical)} />}
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+{fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}
+<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin />
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+<!-- Instant navigations: prerender same-origin pages on hover/press (Speculation Rules API). -->
+<script type="speculationrules" set:html={JSON.stringify({
+  prerender: [{ where: { href_matches: '/*' }, eagerness: 'moderate' }],
+})} />
+<slot />
