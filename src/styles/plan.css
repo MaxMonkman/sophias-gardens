@@ -233,7 +233,7 @@
   .hero-plan-frame { background: var(--plan-bg); border: 1px solid var(--ink); padding: clamp(.6rem, 1.4vw, 1.4rem); }
   .hero-copy { padding-block-end: calc(var(--tb-h) - 2rem); padding-block-start: 1rem; }
   .display {
-    font-stretch: 125%; font-weight: 640; font-size: clamp(2.3rem, 3.85vw, 4.6rem);
+    font-stretch: 125%; font-weight: 640; font-size: clamp(3.45rem, 5.775vw, 6.9rem); overflow-wrap: break-word;
     line-height: .98; letter-spacing: -.032em;
   }
   .hero-sum { margin-block-start: 1.6rem; font-size: clamp(1.05rem, 1.2vw, 1.2rem); max-inline-size: 40ch; }
@@ -279,6 +279,9 @@
   .p2g-paper .gplan { block-size: 100%; }
   .p2g-photo :is(picture, img) { inline-size: 100%; block-size: 100%; }
   .p2g-photo img { object-fit: cover; }
+  /* tighten the stacked section gaps: bottom of the nine stages, top of consultancy */
+  #process { padding-block-end: clamp(1.5rem, 3vw, 2.5rem); }
+  #consultancy { padding-block-start: clamp(2rem, 4vw, 3.5rem); }
   .p2g-cap { grid-column: 1 / -1; font-size: .82rem; font-stretch: 88%; color: var(--ink-2); }
 
   /* ---------- A-03 details ---------- */
@@ -577,6 +580,30 @@
   .tb-open svg { inline-size: 18px; fill: none; stroke: currentColor; stroke-width: 1.3; }
   .tb-btn:hover .tb-open, .tb-btn:focus-visible .tb-open { background: var(--chart); }
   .tb-btn:hover .tb-na circle { stroke: var(--plum); }
+
+  /* Desktop: compact by default (sheet name, number, north arrow, index affordance);
+     expands to the full title block on hover or focus-within. */
+  @media (min-width: 1024px) {
+    main { padding-block-end: 5rem; }
+    .tb { inline-size: 236px; }
+    .tb:is(:hover, :focus-within) { inline-size: var(--tb-w); }
+    .tb:not(:is(:hover, :focus-within)) .tb-btn {
+      grid-template-columns: minmax(0, 1fr) 3.4rem;
+      grid-template-areas: 'stack na' 'open open';
+      grid-template-rows: 36px 22px;
+    }
+    .tb:not(:is(:hover, :focus-within)) :is(.tb-proj, .tb-cell--prog, .tb-k, .tb-cell--scale) { display: none; }
+    .tb:not(:is(:hover, :focus-within)) .tb-stack { grid-template-columns: minmax(0, 1fr) auto; }
+    .tb:not(:is(:hover, :focus-within)) .tb-sheet { align-items: center; }
+    .tb:not(:is(:hover, :focus-within)) .tb-cell { padding: 0 .6rem; align-content: center; }
+    .tb:not(:is(:hover, :focus-within)) .tb-title { font-size: .85rem; }
+    .tb:not(:is(:hover, :focus-within)) .tb-no { font-size: .9rem; }
+    .tb:not(:is(:hover, :focus-within)) .tb-na { border-block-end: 1px solid var(--ink); }
+    .tb:not(:is(:hover, :focus-within)) .tb-na svg { inline-size: 24px; }
+    .tb:not(:is(:hover, :focus-within)) .tb-n { inset-block-start: 1px; inset-inline-end: 4px; }
+    .tb:not(:is(:hover, :focus-within)) .tb-open { font-size: .66rem; gap: .4rem; }
+    .tb:not(:is(:hover, :focus-within)) .tb-open svg { inline-size: 14px; }
+  }
 
   /* ==========================================================================
      Sheet index (popover)

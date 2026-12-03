@@ -12,6 +12,7 @@ const { chromium } = require('playwright');
     await p.goto(url, { waitUntil: 'networkidle' });
     await p.waitForTimeout(1800);
     if (flag === '--full') {
+      await p.addStyleTag({content: '.cv-auto{content-visibility:visible!important}'});
       // walk the page so lazy images & scroll-driven states resolve, then return to top
       const h = await p.evaluate(() => document.documentElement.scrollHeight);
       for (let y = 0; y < h; y += vp.height / 2) { await p.evaluate((yy) => scrollTo(0, yy), y); await p.waitForTimeout(120); }

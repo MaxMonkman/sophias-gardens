@@ -155,6 +155,7 @@
     block-size: var(--header-h);
     padding-inline: var(--gutter);
     background: var(--ground); color: var(--ink);
+    border-block-end: 1px solid color-mix(in oklab, var(--ink) 15%, transparent);
     view-transition-name: s-header;
   }
   .s-wordmark {
@@ -398,12 +399,21 @@
   .s-lead-quote blockquote p { line-height: 1.02; letter-spacing: -0.03em; font-variation-settings: "wght" 640, "wdth" 82; }
   @media (min-width: 64em) { .s-lead-quote blockquote p { text-indent: -0.42em; } }
   .s-lead-quote figcaption { font-size: 1rem; letter-spacing: 0; font-weight: 600; }
-  .s-quotes { list-style: none; padding: 0; columns: 3 18rem; column-gap: clamp(1.5rem, 3vw, 3rem); }
-  .s-quotes li { break-inside: avoid; margin-block-end: clamp(1.5rem, 3vw, 3rem); }
-  .s-quote { display: grid; gap: 1rem; padding: clamp(1.5rem, 2.5vw, 2rem); border: 2px solid var(--rule); border-radius: var(--r-lg) var(--r-lg) var(--r-lg) 0.4rem; }
-  .s-quotes li:nth-child(3n + 2) .s-quote { border-radius: 0.4rem var(--r-lg) var(--r-lg) var(--r-lg); }
-  .s-quote blockquote p { font-size: 1.05em; line-height: 1.45; font-variation-settings: "wght" 440, "wdth" 96; }
+  .s-quotes-wrap { display: grid; gap: 1.25rem; }
+  .s-quotes {
+    list-style: none; padding: 0; display: flex; gap: clamp(2rem, 5vw, 5rem);
+    overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain;
+    margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); scroll-padding-inline: var(--gutter);
+  }
+  .s-quotes::-webkit-scrollbar { display: none; }
+  .s-quote-item { flex: 0 0 min(26rem, 82vw); scroll-snap-align: start; }
+  .s-quote { display: grid; gap: 1rem; align-content: start; }
+  .s-quote blockquote p { font-size: clamp(1.15rem, 1rem + 0.5vw, 1.4rem); line-height: 1.4; font-variation-settings: "wght" 440, "wdth" 96; }
   .s-quote figcaption { font-size: 0.9rem; font-weight: 650; }
+  .s-quotes-nav { display: flex; gap: 0.75rem; }
+  .s-quotes-btn { display: inline-grid; place-items: center; inline-size: 3rem; block-size: 3rem; padding: 0; border-radius: 999px 999px 0.4rem 999px; background: var(--ink); color: var(--ground); cursor: pointer; }
+  .s-quotes-btn:hover { background: var(--accent); color: var(--accent-ink); }
+  .s-flip { scale: -1 1; }
 
   /* ============ areas ============ */
   .s-areas { display: grid; gap: clamp(2.5rem, 6vw, 5rem); }
@@ -629,14 +639,14 @@
   /* ink flips light at the one point where both sides still pass 4.5:1 */
   20.001% { --ground: #5A7A50; --ink: #FDFDF3; --accent: #F2C230; --accent-ink: #264F33; }
   27%, 38% { --ground: #264F33; --ink: #F2F3DF; --accent: #F2C230; --accent-ink: #264F33; }
-  50%, 60% { --ground: #A9531F; --ink: #FFF5E0; --accent: #F1D08A; --accent-ink: #24130A; }
-  68% { --ground: #AD5D2C; --ink: #FFFCF3; --accent: #F1D08A; --accent-ink: #24130A; }
-  68.001% { --ground: #B36F46; --ink: #081015; --accent: #B52A2F; --accent-ink: #FFFFFF; }
-  76%, 100% { --ground: #DDE4E6; --ink: #1B2830; --accent: #B52A2F; --accent-ink: #FFFFFF; }
+  50%, 62% { --ground: #A9531F; --ink: #FFF5E0; --accent: #F1D08A; --accent-ink: #24130A; }
+  66% { --ground: #AD5D2C; --ink: #FFFCF3; --accent: #F1D08A; --accent-ink: #24130A; }
+  66.001% { --ground: #B36F46; --ink: #081015; --accent: #B52A2F; --accent-ink: #FFFFFF; }
+  70%, 100% { --ground: #DDE4E6; --ink: #1B2830; --accent: #B52A2F; --accent-ink: #FFFFFF; }
 }
 @keyframes s-needle {
   0% { rotate: -25deg; } 12% { rotate: 15deg; } 27% { rotate: 75deg; } 38% { rotate: 105deg; }
-  50% { rotate: 165deg; } 60% { rotate: 195deg; } 76% { rotate: 255deg; } 100% { rotate: 295deg; }
+  50% { rotate: 165deg; } 62% { rotate: 200deg; } 70% { rotate: 255deg; } 100% { rotate: 295deg; }
 }
 @keyframes s-grow-type {
   from { font-variation-settings: "wght" 240, "wdth" 75; }

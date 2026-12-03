@@ -212,16 +212,39 @@ const reasonWidths = [[450], [450, 900], [450], [450]];
       <blockquote><p>“{lead.quote}”</p></blockquote>
       <figcaption>{lead.name}, {lead.place}{lead.source && <span> · {lead.source}</span>}</figcaption>
     </figure>
-    <ul class="s-quotes" role="list">
-      {quotes.map((q) => (
-        <li>
-          <figure class="s-quote">
-            <blockquote><p>“{q.quote}”</p></blockquote>
-            <figcaption>{q.name}{q.place && `, ${q.place}`}{q.source && <span> · {q.source}</span>}</figcaption>
-          </figure>
-        </li>
-      ))}
-    </ul>
+    <div class="s-quotes-wrap" role="group" aria-roledescription="carousel" aria-label="More client reviews">
+      <ul class="s-quotes" role="list" tabindex="0" aria-label="Client reviews, scroll sideways" data-quotes>
+        {quotes.map((q) => (
+          <li class="s-quote-item">
+            <figure class="s-quote">
+              <blockquote><p>“{q.quote}”</p></blockquote>
+              <figcaption>{q.name}{q.place && `, ${q.place}`}{q.source && <span> · {q.source}</span>}</figcaption>
+            </figure>
+          </li>
+        ))}
+      </ul>
+      <div class="s-quotes-nav">
+        <button class="s-quotes-btn" type="button" data-quotes-prev aria-label="Previous review"><Icon name="arrow" size={22} class="s-flip" /></button>
+        <button class="s-quotes-btn" type="button" data-quotes-next aria-label="Next review"><Icon name="arrow" size={22} /></button>
+      </div>
+    </div>
+    <script is:inline>
+      (() => {
+        const row = document.querySelector('[data-quotes]');
+        if (!row) return;
+        const step = (dir) => {
+          const item = row.querySelector('.s-quote-item');
+          const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
+          row.scrollBy({ left: dir * (item.getBoundingClientRect().width + gap), behavior: 'smooth' });
+        };
+        document.querySelector('[data-quotes-prev]').addEventListener('click', () => step(-1));
+        document.querySelector('[data-quotes-next]').addEventListener('click', () => step(1));
+        row.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') { e.preventDefault(); step(1); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); }
+        });
+      })();
+    </script>
   </section>
 
   <!-- winter: areas -->

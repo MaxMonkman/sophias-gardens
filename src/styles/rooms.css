@@ -393,7 +393,7 @@
   .gate-h { font-size: var(--t-display); line-height: .98; letter-spacing: -.022em; color: var(--lichen); text-shadow: 0 4px 40px rgb(8 20 13 / .45); max-inline-size: 11ch; }
   .gate-lede { margin-block-start: 1.75rem; max-inline-size: 40ch; margin-inline-start: clamp(0rem, 10vw, 9rem); color: var(--on-yew-soft); font-size: 1.1rem; }
   .gate-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin-block-start: 2rem; margin-inline-start: clamp(0rem, 10vw, 9rem); }
-  .gate-proof { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-block-start: 3rem; margin-inline-start: clamp(0rem, 10vw, 9rem); font-size: .88rem; color: var(--on-yew-soft); }
+  .gate-proof { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; margin-block-start: 3rem; margin-inline-start: clamp(0rem, 10vw, 9rem); font-size: 1rem; line-height: 1.4; color: var(--on-yew); }
   .gate-proof li { display: inline-flex; align-items: center; gap: .6rem; }
   .gate-proof li + li::before { content: ''; inline-size: 5px; block-size: 7px; border-radius: 5px 5px 0 0; background: var(--allium); }
 
